@@ -1,0 +1,40 @@
+name: Auto-close external PRs
+
+on:
+  pull_request_target:
+    types: [opened, reopened]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  close-pr:
+    if: github.event.pull_request.user.login != github.repository_owner
+    runs-on: ubuntu-latest
+    steps:
+      - name: Comment and close pull request
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const pull_number = context.payload.pull_request.number;
+
+            await github.rest.issues.createComment({
+              owner,
+              repo,
+              issue_number: pull_number,
+              body: [
+                '感谢关注 HopFort！本项目当前暂不接受外部 Pull Request，此 PR 已自动关闭。',
+                '如有 Bug 反馈或功能建议，欢迎通过 [Issues](../../issues) 提交。',
+                '',
+                'Thanks for your interest in HopFort! We are not accepting external pull requests at this time, so this PR has been automatically closed. Please open an issue for bug reports or feature requests.',
+              ].join('\n'),
+            });
+
+            await github.rest.pulls.update({
+              owner,
+              repo,
+              pull_number,
+              state: 'closed',
+            });
+

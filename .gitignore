@@ -1,0 +1,30 @@
+# Rust
+/target
+**/*.rs.bk
+
+# Node / Frontend
+/web-ui/node_modules
+/web-ui/dist
+/web-ui/.vite
+/web-ui/src/api/generated
+
+# Environment & secrets
+.env
+.env.local
+*.pem
+*.key
+
+# Runtime data
+/data
+/recordings
+*.sock
+
+# OS & editor
+.DS_Store
+.vscode/
+.idea/
+
+# Docs
+/docs
+/AGENTS.md
+

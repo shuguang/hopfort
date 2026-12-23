@@ -1,0 +1,15 @@
+[package]
+name = "gateway-rdp"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+hopfort-types.workspace = true
+tokio.workspace = true
+thiserror.workspace = true
+

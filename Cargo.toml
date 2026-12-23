@@ -1,0 +1,103 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/hopfort-types",
+    "crates/vault-crypto",
+    "crates/storage-db",
+    "crates/storage-record",
+    "crates/gateway-ssh",
+    "crates/gateway-rdp",
+    "crates/hopfort-server",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+rust-version = "1.88"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+unwrap_used = "warn"
+expect_used = "warn"
+dbg_macro = "warn"
+print_stdout = "warn"
+
+[workspace.dependencies]
+# Internal crates
+hopfort-types = { path = "crates/hopfort-types" }
+vault-crypto = { path = "crates/vault-crypto" }
+storage-db = { path = "crates/storage-db" }
+storage-record = { path = "crates/storage-record" }
+gateway-ssh = { path = "crates/gateway-ssh" }
+gateway-rdp = { path = "crates/gateway-rdp" }
+
+# Async & web
+tokio = { version = "1", features = ["full"] }
+tokio-util = { version = "0.7", features = ["rt", "io"] }
+axum = { version = "0.8", features = ["ws", "json", "multipart"] }
+tower = "0.5"
+tower-http = { version = "0.6", features = ["cors", "trace", "fs"] }
+utoipa = { version = "5", features = ["axum_extras", "uuid", "chrono"] }
+rust-embed = "8"
+mime_guess = "2"
+
+# Serialization & types
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+uuid = { version = "1", features = ["v7", "serde"] }
+chrono = { version = "0.4", features = ["serde"] }
+dashmap = "6"
+
+# Errors & tracing
+thiserror = "2"
+anyhow = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+
+# Config
+dotenvy = "0.15"
+
+# Database
+sqlx = { version = "0.8", features = ["runtime-tokio", "tls-rustls", "postgres", "uuid", "chrono", "json", "ipnetwork"] }
+
+# Crypto & auth
+aes-gcm = "0.10"
+argon2 = "0.5"
+governor = "0.8"
+jsonwebtoken = "9"
+ipnetwork = "0.20"
+rand = "0.8"
+secrecy = { version = "0.10", features = ["serde"] }
+zeroize = { version = "1", features = ["derive"] }
+sha2 = "0.10"
+hex = "0.4"
+base64 = "0.22"
+totp-rs = { version = "5", features = ["qr", "otpauth"] }
+webauthn-rs = { version = "0.5", features = ["danger-allow-state-serialisation"] }
+url = "2"
+lettre = { version = "0.11", default-features = false, features = ["tokio1-rustls-tls", "smtp-transport", "builder", "hostname"] }
+
+# Recording & compression
+zstd = "0.13"
+
+# SSH / SFTP & terminal
+russh = "0.50"
+russh-sftp = "2"
+vt100 = "0.15"
+regex = "1"
+
+# System monitoring & TLS diagnostics
+sysinfo = "0.33"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }
+x509-parser = "0.17"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+strip = "symbols"
+

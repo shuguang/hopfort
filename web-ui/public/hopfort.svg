@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <title>HopFort · 步哨 · 圆更</title>
+  <style>
+    @media (prefers-color-scheme: dark) {
+      .silhouette { stroke: #94baff; stroke-width: 4; paint-order: stroke; }
+    }
+  </style>
+  <circle class="silhouette" cx="50" cy="51" r="42" fill="#102650"/>
+  <path fill="#2058ed" fill-rule="evenodd" d="M9 54Q8 16 44 10L72 18 93 9Q93 31 82 43Q32 88 9 54Z"/>
+  <circle cx="34" cy="45" r="19" fill="white"/>
+  <circle cx="70" cy="45" r="14" fill="white"/>
+  <circle cx="40" cy="44" r="10" fill="#102650"/>
+  <circle cx="74" cy="44" r="7" fill="#102650"/>
+  <path fill="#ffb329" fill-rule="evenodd" d="M49 61 62 57 57 70Z"/>
+  <path fill="#13bfda" fill-rule="evenodd" d="M15 62Q31 62 43 88Q24 85 15 62Z"/>
+</svg>

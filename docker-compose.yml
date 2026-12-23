@@ -1,0 +1,62 @@
+# HopFort v1 编排文件（兼容 podman compose up -d）
+# 所有容器统一采用 hopfort- 前缀，避免与宿主机已有容器（如 guacd）重名冲突。
+
+services:
+  hopfort-pg:
+    image: docker.io/library/postgres:16-alpine
+    container_name: hopfort-pg
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-hopfort}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-hopfort_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-hopfort}
+    volumes:
+      - hopfort-pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-hopfort} -d ${POSTGRES_DB:-hopfort}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  hopfort-guacd:
+    build:
+      context: ./deploy/guacd
+    container_name: hopfort-guacd
+    restart: unless-stopped
+    volumes:
+      - hopfort-ipc:/run/hopfort
+
+  hopfort-server:
+    build:
+      context: .
+    container_name: hopfort-server
+    restart: unless-stopped
+    depends_on:
+      hopfort-pg:
+        condition: service_healthy
+      hopfort-guacd:
+        condition: service_started
+    ports:
+      - "8443:8443"
+      - "2222:2222"
+    environment:
+      HOPFORT_HTTP_ADDR: 0.0.0.0:8443
+      HOPFORT_SSH_ADDR: 0.0.0.0:2222
+      DATABASE_URL: postgres://${POSTGRES_USER:-hopfort}:${POSTGRES_PASSWORD:-hopfort_dev_password}@hopfort-pg:5432/${POSTGRES_DB:-hopfort}
+      HOPFORT_MASTER_KEY: ${HOPFORT_MASTER_KEY:?HOPFORT_MASTER_KEY is required}
+      HOPFORT_JWT_SECRET: ${HOPFORT_JWT_SECRET:?HOPFORT_JWT_SECRET is required}
+      HOPFORT_GUACD_SOCK: /run/hopfort/guacd.sock
+      HOPFORT_RECORDING_DIR: /data/recordings
+      HOPFORT_BACKUP_DIR: /data/backups
+      HOPFORT_INIT_ADMIN_USER: ${HOPFORT_INIT_ADMIN_USER:-admin}
+      HOPFORT_INIT_ADMIN_PASSWORD: ${HOPFORT_INIT_ADMIN_PASSWORD:-}
+      RUST_LOG: ${RUST_LOG:-info,hopfort_server=info}
+    volumes:
+      - hopfort-ipc:/run/hopfort
+      - hopfort-data:/data
+
+volumes:
+  hopfort-pg-data:
+  hopfort-ipc:
+  hopfort-data:
+

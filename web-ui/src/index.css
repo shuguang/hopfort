@@ -1,0 +1,964 @@
+@import 'tailwindcss';
+
+:root {
+  --app-scheme: light;
+  --background: 0 0% 100%;
+  --foreground: 218 42% 15%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 218 42% 15%;
+  --accent: 216 33% 95%;
+  --accent-foreground: 218 42% 15%;
+  --muted: 216 33% 97%;
+  --muted-foreground: 215 16% 47%;
+  --border: 215 30% 92%;
+  --primary: 222 82% 53%;
+  --primary-foreground: 0 0% 100%;
+  --destructive: 0 72% 51%;
+  --destructive-foreground: 0 0% 100%;
+  --radius: 0.5rem;
+
+  /* 侧边栏语义令牌（默认深蓝商务侧栏，与 HopFort 视觉基线一致） */
+  --rail-scheme: dark;
+  --rail-bg: #101c32;
+  --rail-fg: #c1cde1;
+  --rail-dim: #8193af;
+  --rail-brand: #ffffff;
+  --rail-border: rgba(135, 154, 181, 0.17);
+  --rail-hover: rgba(255, 255, 255, 0.07);
+  --rail-active-bg: #2865ee;
+  --rail-active-fg: #ffffff;
+}
+
+.rail-light:not(.dark) {
+  --rail-scheme: light;
+  --rail-bg: #f6f8fc;
+  --rail-fg: #36455e;
+  --rail-dim: #71829c;
+  --rail-brand: #14223b;
+  --rail-border: #e5eaf1;
+  --rail-hover: rgba(20, 34, 59, 0.055);
+  --rail-active-bg: #2865ee;
+  --rail-active-fg: #ffffff;
+}
+
+.dark {
+  --app-scheme: dark;
+  --background: 217 45% 14%;
+  --foreground: 220 100% 96%;
+  --popover: 218 44% 16%;
+  --popover-foreground: 220 100% 96%;
+  --accent: 218 36% 22%;
+  --accent-foreground: 220 100% 96%;
+  --muted: 218 39% 17%;
+  --muted-foreground: 216 22% 70%;
+  --border: 217 30% 24%;
+  --primary: 219 95% 65%;
+  --primary-foreground: 222 47% 11%;
+  --destructive: 0 65% 54%;
+  --destructive-foreground: 0 0% 100%;
+
+  --rail-bg: #091325;
+  --rail-fg: #c1cde1;
+  --rail-dim: #8193af;
+  --rail-brand: #ffffff;
+  --rail-border: rgba(135, 154, 181, 0.16);
+  --rail-hover: rgba(255, 255, 255, 0.07);
+  --rail-active-bg: #2865ee;
+  --rail-active-fg: #ffffff;
+}
+
+/* ==================== 预设主题：极客石墨（Graphite · Linear / Vercel 极简高对比） ==================== */
+[data-theme-preset='graphite'] {
+  --foreground: 240 10% 10%;
+  --popover-foreground: 240 10% 10%;
+  --accent: 240 5% 94%;
+  --accent-foreground: 240 10% 10%;
+  --muted: 240 5% 96%;
+  --muted-foreground: 240 4% 46%;
+  --border: 240 6% 90%;
+  --primary: 240 6% 12%;
+  --primary-foreground: 0 0% 98%;
+  --radius: 0.375rem;
+
+  --rail-bg: #111114;
+  --rail-fg: #d4d4d8;
+  --rail-dim: #71717a;
+  --rail-brand: #fafafa;
+  --rail-border: rgba(255, 255, 255, 0.09);
+  --rail-hover: rgba(255, 255, 255, 0.07);
+  --rail-active-bg: #27272a;
+  --rail-active-fg: #ffffff;
+}
+[data-theme-preset='graphite'].rail-light:not(.dark) {
+  --rail-bg: #f7f7f8;
+  --rail-fg: #3f3f46;
+  --rail-dim: #71717a;
+  --rail-brand: #09090b;
+  --rail-border: #e4e4e7;
+  --rail-hover: rgba(9, 9, 11, 0.05);
+  --rail-active-bg: #18181b;
+  --rail-active-fg: #ffffff;
+}
+[data-theme-preset='graphite'].dark {
+  --background: 240 10% 6%;
+  --foreground: 0 0% 95%;
+  --popover: 240 8% 9%;
+  --popover-foreground: 0 0% 95%;
+  --accent: 240 6% 16%;
+  --accent-foreground: 0 0% 98%;
+  --muted: 240 6% 11%;
+  --muted-foreground: 240 5% 64%;
+  --border: 240 5% 18%;
+  --primary: 0 0% 95%;
+  --primary-foreground: 240 6% 10%;
+
+  --rail-bg: #08080a;
+  --rail-fg: #d4d4d8;
+  --rail-dim: #71717a;
+  --rail-border: rgba(255, 255, 255, 0.08);
+  --rail-active-bg: #27272a;
+  --rail-active-fg: #ffffff;
+}
+
+/* ==================== 预设主题：终端翡翠（Emerald · 暗墨终端青绿） ==================== */
+[data-theme-preset='emerald'] {
+  --foreground: 165 28% 14%;
+  --popover-foreground: 165 28% 14%;
+  --accent: 160 20% 94%;
+  --accent-foreground: 165 28% 14%;
+  --muted: 160 18% 96%;
+  --muted-foreground: 162 12% 45%;
+  --border: 160 16% 90%;
+  --primary: 160 84% 32%;
+  --primary-foreground: 0 0% 100%;
+  --radius: 0.375rem;
+
+  --rail-bg: #0d1e19;
+  --rail-fg: #c4ddd4;
+  --rail-dim: #7aa094;
+  --rail-brand: #ffffff;
+  --rail-border: rgba(134, 194, 173, 0.14);
+  --rail-hover: rgba(255, 255, 255, 0.07);
+  --rail-active-bg: #0d9468;
+  --rail-active-fg: #ffffff;
+}
+[data-theme-preset='emerald'].rail-light:not(.dark) {
+  --rail-bg: #f3f8f6;
+  --rail-fg: #2b443c;
+  --rail-dim: #668379;
+  --rail-brand: #0f261f;
+  --rail-border: #dce9e4;
+  --rail-hover: rgba(15, 38, 31, 0.055);
+  --rail-active-bg: #0d9468;
+  --rail-active-fg: #ffffff;
+}
+[data-theme-preset='emerald'].dark {
+  --background: 165 28% 9%;
+  --foreground: 160 25% 94%;
+  --popover: 165 26% 12%;
+  --popover-foreground: 160 25% 94%;
+  --accent: 165 22% 18%;
+  --accent-foreground: 160 25% 96%;
+  --muted: 165 22% 13%;
+  --muted-foreground: 162 14% 64%;
+  --border: 165 18% 20%;
+  --primary: 160 72% 46%;
+  --primary-foreground: 165 40% 8%;
+
+  --rail-bg: #081410;
+  --rail-fg: #c4ddd4;
+  --rail-dim: #7aa094;
+  --rail-border: rgba(134, 194, 173, 0.13);
+  --rail-active-bg: #0d9468;
+  --rail-active-fg: #ffffff;
+}
+
+/* ==================== 预设主题：现代靛紫（Indigo · 云平台柔和舒展） ==================== */
+[data-theme-preset='indigo'] {
+  --foreground: 235 32% 15%;
+  --popover-foreground: 235 32% 15%;
+  --accent: 238 30% 95%;
+  --accent-foreground: 235 32% 15%;
+  --muted: 238 28% 97%;
+  --muted-foreground: 234 14% 47%;
+  --border: 236 24% 91%;
+  --primary: 243 75% 59%;
+  --primary-foreground: 0 0% 100%;
+  --radius: 0.625rem;
+
+  --rail-bg: #141530;
+  --rail-fg: #c7c9e6;
+  --rail-dim: #8386b0;
+  --rail-brand: #ffffff;
+  --rail-border: rgba(154, 158, 214, 0.16);
+  --rail-hover: rgba(255, 255, 255, 0.07);
+  --rail-active-bg: #4f46e5;
+  --rail-active-fg: #ffffff;
+}
+[data-theme-preset='indigo'].rail-light:not(.dark) {
+  --rail-bg: #f5f6fc;
+  --rail-fg: #3a3d61;
+  --rail-dim: #73769c;
+  --rail-brand: #181a38;
+  --rail-border: #e4e6f3;
+  --rail-hover: rgba(24, 26, 56, 0.055);
+  --rail-active-bg: #4f46e5;
+  --rail-active-fg: #ffffff;
+}
+[data-theme-preset='indigo'].dark {
+  --background: 235 32% 11%;
+  --foreground: 236 45% 96%;
+  --popover: 235 30% 14%;
+  --popover-foreground: 236 45% 96%;
+  --accent: 235 26% 20%;
+  --accent-foreground: 236 45% 97%;
+  --muted: 235 28% 15%;
+  --muted-foreground: 235 18% 68%;
+  --border: 235 22% 23%;
+  --primary: 239 84% 70%;
+  --primary-foreground: 235 45% 10%;
+
+  --rail-bg: #0d0e24;
+  --rail-fg: #c7c9e6;
+  --rail-dim: #8386b0;
+  --rail-border: rgba(154, 158, 214, 0.14);
+  --rail-active-bg: #4f46e5;
+  --rail-active-fg: #ffffff;
+}
+
+/* ==================== 预设主题：护眼青纸（Eye-Care · 低蓝光暖灰绿，长时间运维防眩光） ==================== */
+[data-theme-preset='eyecare'] {
+  --background: 84 22% 95%;
+  --foreground: 150 18% 16%;
+  --popover: 84 26% 97%;
+  --popover-foreground: 150 18% 16%;
+  --accent: 90 18% 89%;
+  --accent-foreground: 150 18% 16%;
+  --muted: 88 18% 91%;
+  --muted-foreground: 145 10% 42%;
+  --border: 90 14% 84%;
+  --primary: 154 45% 34%;
+  --primary-foreground: 84 30% 98%;
+  --radius: 0.5rem;
+
+  --rail-bg: #1a2621;
+  --rail-fg: #cbd7d0;
+  --rail-dim: #879b90;
+  --rail-brand: #eef3ef;
+  --rail-border: rgba(164, 189, 174, 0.16);
+  --rail-hover: rgba(255, 255, 255, 0.065);
+  --rail-active-bg: #2f7d5b;
+  --rail-active-fg: #f7faf6;
+}
+[data-theme-preset='eyecare'].rail-light:not(.dark) {
+  --rail-bg: #ebf0e5;
+  --rail-fg: #314239;
+  --rail-dim: #667a6f;
+  --rail-brand: #1c2b23;
+  --rail-border: #d7e0cf;
+  --rail-hover: rgba(28, 43, 35, 0.055);
+  --rail-active-bg: #2f7d5b;
+  --rail-active-fg: #f7faf6;
+}
+[data-theme-preset='eyecare'].dark {
+  --background: 158 18% 11%;
+  --foreground: 140 16% 86%;
+  --popover: 158 17% 14%;
+  --popover-foreground: 140 16% 86%;
+  --accent: 158 16% 19%;
+  --accent-foreground: 140 18% 90%;
+  --muted: 158 16% 15%;
+  --muted-foreground: 145 10% 62%;
+  --border: 158 13% 23%;
+  --primary: 154 44% 52%;
+  --primary-foreground: 158 28% 10%;
+
+  --rail-bg: #111a16;
+  --rail-fg: #c4d2ca;
+  --rail-dim: #7f9488;
+  --rail-brand: #e4ede7;
+  --rail-border: rgba(164, 189, 174, 0.14);
+  --rail-active-bg: #2f7d5b;
+  --rail-active-fg: #f4f8f5;
+}
+
+/* ==================== 紧凑排版密度（运维多主机一屏多看几行） ==================== */
+[data-density='compact'] body {
+  font-size: 13px;
+}
+[data-density='compact'] .hf-table-shell thead th {
+  height: 36px;
+  font-size: 12px;
+}
+[data-density='compact'] .hf-table-shell tbody td {
+  padding-block: 0.375rem;
+}
+
+/* ==================== 各主题差异化形态设计语言（不改 DOM，纯 CSS 形态增强） ==================== */
+
+/* 1. 极客石墨（Graphite · Linear / Vercel 极简线框风） */
+[data-theme-preset='graphite'] {
+  --radius: 0.25rem;
+}
+[data-theme-preset='graphite'] body {
+  letter-spacing: -0.01em;
+}
+[data-theme-preset='graphite'] .hf-rail-item-active {
+  position: relative;
+  background-color: rgba(255, 255, 255, 0.09) !important;
+  color: #ffffff !important;
+  box-shadow: inset 2px 0 0 0 #fafafa !important;
+}
+[data-theme-preset='graphite'].rail-light:not(.dark) .hf-rail-item-active {
+  background-color: rgba(9, 9, 11, 0.06) !important;
+  color: #09090b !important;
+  box-shadow: inset 2px 0 0 0 #09090b !important;
+}
+[data-theme-preset='graphite'] .hf-table-shell thead tr,
+[data-theme-preset='graphite'] .hf-table-shell thead th {
+  background-color: hsl(var(--background));
+  border-bottom: 1px solid hsl(var(--border));
+  border-radius: 0 !important;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+[data-theme-preset='graphite'] .hf-table-shell th.hf-sticky-col {
+  background-color: hsl(var(--background));
+}
+
+/* 2. 终端翡翠（Emerald · 安全终端 / HUD 科技风） */
+[data-theme-preset='emerald'] {
+  --radius: 0.25rem;
+}
+[data-theme-preset='emerald'] .hf-topbar {
+  border-bottom-color: transparent;
+  box-shadow: inset 0 -1px 0 0 hsl(var(--primary) / 0.32);
+}
+[data-theme-preset='emerald'] .hf-rail-item-active {
+  background-color: rgba(16, 185, 129, 0.14) !important;
+  color: #6ee7b7 !important;
+  box-shadow:
+    inset 2.5px 0 0 0 #10b981,
+    inset 0 0 0 1px rgba(16, 185, 129, 0.22) !important;
+}
+[data-theme-preset='emerald'].rail-light:not(.dark) .hf-rail-item-active {
+  background-color: rgba(13, 148, 104, 0.1) !important;
+  color: #065f46 !important;
+  box-shadow:
+    inset 2.5px 0 0 0 #0d9468,
+    inset 0 0 0 1px rgba(13, 148, 104, 0.22) !important;
+}
+[data-theme-preset='emerald'] .hf-table-shell thead th {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  border-bottom: 1px solid hsl(var(--primary) / 0.24);
+}
+[data-theme-preset='emerald'] .hf-table-shell thead th:first-child,
+[data-theme-preset='emerald'] .hf-table-shell thead th:last-child {
+  border-radius: 3px;
+}
+
+/* 3. 现代靛紫（Indigo · Stripe 柔和浮层卡片风） */
+[data-theme-preset='indigo'] {
+  --radius: 0.625rem;
+}
+[data-theme-preset='indigo'] .hf-topbar {
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+[data-theme-preset='indigo'] .hf-rail-item-active {
+  background-image: linear-gradient(135deg, #5b54f0 0%, #4338ca 100%) !important;
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28) !important;
+}
+[data-theme-preset='indigo'] .hf-table-shell {
+  border-radius: var(--radius);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.045);
+}
+[data-theme-preset='indigo'] .hf-table-shell thead th:first-child {
+  border-top-left-radius: 10px;
+  border-bottom-left-radius: 10px;
+}
+[data-theme-preset='indigo'] .hf-table-shell thead th:last-child {
+  border-top-right-radius: 10px;
+  border-bottom-right-radius: 10px;
+}
+
+/* 4. 护眼青纸（Eye-Care · 暖纸低眩光 + 柔和斑马纹阅读风） */
+[data-theme-preset='eyecare'] body {
+  line-height: 1.6;
+}
+[data-theme-preset='eyecare'] .hf-table-shell tbody tr:nth-child(even) td {
+  background-color: hsl(var(--muted) / 0.42);
+}
+[data-theme-preset='eyecare'] .hf-table-shell tbody tr:hover td {
+  background-color: hsl(var(--accent) / 0.65);
+}
+[data-theme-preset='eyecare'] .hf-table-shell tbody td {
+  border-bottom-style: dashed;
+  border-bottom-color: hsl(var(--border));
+}
+
+/* 5. 北欧极光（Nord Frost · 冰灰蓝雾面冷护眼） */
+[data-theme-preset='nord'] {
+  --background: 214 32% 96%;
+  --foreground: 220 20% 20%;
+  --popover: 214 35% 98%;
+  --popover-foreground: 220 20% 20%;
+  --accent: 213 28% 91%;
+  --accent-foreground: 220 20% 18%;
+  --muted: 214 26% 93%;
+  --muted-foreground: 218 14% 46%;
+  --border: 214 22% 86%;
+  --primary: 205 37% 47%;
+  --primary-foreground: 210 40% 98%;
+  --radius: 0.375rem;
+
+  --rail-bg: #242933;
+  --rail-fg: #d8dee9;
+  --rail-dim: #8b95a7;
+  --rail-brand: #eceff4;
+  --rail-border: rgba(216, 222, 233, 0.12);
+  --rail-hover: rgba(236, 239, 244, 0.07);
+  --rail-active-bg: #4c7ea3;
+  --rail-active-fg: #eceff4;
+}
+[data-theme-preset='nord'].rail-light:not(.dark) {
+  --rail-bg: #eaeff5;
+  --rail-fg: #3b4252;
+  --rail-dim: #6f7a8c;
+  --rail-brand: #2e3440;
+  --rail-border: #d8e1ec;
+  --rail-hover: rgba(46, 52, 64, 0.055);
+  --rail-active-bg: #4c7ea3;
+  --rail-active-fg: #eceff4;
+}
+[data-theme-preset='nord'].dark {
+  --background: 220 16% 18%;
+  --foreground: 219 28% 88%;
+  --popover: 220 16% 21%;
+  --popover-foreground: 219 28% 88%;
+  --accent: 220 16% 26%;
+  --accent-foreground: 219 28% 92%;
+  --muted: 220 16% 22%;
+  --muted-foreground: 218 15% 66%;
+  --border: 220 15% 29%;
+  --primary: 193 43% 62%;
+  --primary-foreground: 220 20% 14%;
+
+  --rail-bg: #1f242d;
+  --rail-fg: #d8dee9;
+  --rail-dim: #8b95a7;
+  --rail-border: rgba(216, 222, 233, 0.1);
+  --rail-active-bg: #4c7ea3;
+  --rail-active-fg: #eceff4;
+}
+[data-theme-preset='nord'] .hf-rail-item-active {
+  background-color: rgba(136, 192, 208, 0.16) !important;
+  color: #e5e9f0 !important;
+  box-shadow: inset 2px 0 0 0 #88c0d0 !important;
+}
+[data-theme-preset='nord'].rail-light:not(.dark) .hf-rail-item-active {
+  background-color: rgba(76, 126, 163, 0.13) !important;
+  color: #2e3440 !important;
+  box-shadow: inset 2px 0 0 0 #4c7ea3 !important;
+}
+[data-theme-preset='nord'] .hf-table-shell thead th {
+  border-bottom: 1px solid hsl(var(--primary) / 0.22);
+}
+
+/* 6. 琥珀工控（Amber Ops · Grafana / 工业监控台硬核直角风） */
+[data-theme-preset='amber'] {
+  --background: 40 14% 98%;
+  --foreground: 24 14% 12%;
+  --popover: 40 20% 99%;
+  --popover-foreground: 24 14% 12%;
+  --accent: 36 22% 93%;
+  --accent-foreground: 24 14% 12%;
+  --muted: 36 16% 95%;
+  --muted-foreground: 28 8% 44%;
+  --border: 34 14% 87%;
+  --primary: 32 95% 44%;
+  --primary-foreground: 0 0% 100%;
+  --radius: 0.125rem;
+
+  --rail-bg: #171513;
+  --rail-fg: #d6d0c8;
+  --rail-dim: #8a8278;
+  --rail-brand: #faf7f2;
+  --rail-border: rgba(217, 119, 6, 0.18);
+  --rail-hover: rgba(255, 255, 255, 0.06);
+  --rail-active-bg: #d97706;
+  --rail-active-fg: #ffffff;
+}
+[data-theme-preset='amber'].rail-light:not(.dark) {
+  --rail-bg: #f5f2ec;
+  --rail-fg: #3b352f;
+  --rail-dim: #7c746b;
+  --rail-brand: #1c1917;
+  --rail-border: #e5dfd5;
+  --rail-hover: rgba(28, 25, 23, 0.05);
+  --rail-active-bg: #d97706;
+  --rail-active-fg: #ffffff;
+}
+[data-theme-preset='amber'].dark {
+  --background: 24 12% 8%;
+  --foreground: 36 20% 92%;
+  --popover: 24 12% 11%;
+  --popover-foreground: 36 20% 92%;
+  --accent: 24 12% 17%;
+  --accent-foreground: 36 24% 95%;
+  --muted: 24 12% 12%;
+  --muted-foreground: 30 10% 62%;
+  --border: 24 10% 20%;
+  --primary: 38 92% 52%;
+  --primary-foreground: 24 20% 10%;
+
+  --rail-bg: #110f0d;
+  --rail-fg: #d6d0c8;
+  --rail-dim: #8a8278;
+  --rail-border: rgba(245, 158, 11, 0.16);
+  --rail-active-bg: #d97706;
+  --rail-active-fg: #110f0d;
+}
+[data-theme-preset='amber'] .hf-topbar {
+  border-bottom: 1px solid hsl(var(--primary) / 0.35);
+}
+[data-theme-preset='amber'] .hf-table-shell thead th {
+  border-radius: 0 !important;
+  border-top: 1px solid hsl(var(--border));
+  border-bottom: 1px solid hsl(var(--border));
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  text-transform: uppercase;
+}
+[data-theme-preset='amber'] .hf-rail-item-active {
+  box-shadow: inset 3px 0 0 0 #fbbf24 !important;
+}
+
+/* 7. 暖沙米纸（Warm Sand · Notion / Claude 暖白文档风） */
+[data-theme-preset='sand'] {
+  --background: 36 33% 97%;
+  --foreground: 24 16% 18%;
+  --popover: 36 38% 99%;
+  --popover-foreground: 24 16% 18%;
+  --accent: 34 26% 91%;
+  --accent-foreground: 24 16% 16%;
+  --muted: 35 24% 93%;
+  --muted-foreground: 26 10% 45%;
+  --border: 34 18% 86%;
+  --primary: 18 62% 44%;
+  --primary-foreground: 36 40% 98%;
+  --radius: 0.5rem;
+
+  --rail-bg: #231f1c;
+  --rail-fg: #ddd4cb;
+  --rail-dim: #968b80;
+  --rail-brand: #faf6f1;
+  --rail-border: rgba(221, 212, 203, 0.12);
+  --rail-hover: rgba(250, 246, 241, 0.06);
+  --rail-active-bg: #b4532a;
+  --rail-active-fg: #faf6f1;
+}
+[data-theme-preset='sand'].rail-light:not(.dark) {
+  --rail-bg: #f3eee7;
+  --rail-fg: #443b34;
+  --rail-dim: #83776c;
+  --rail-brand: #26201b;
+  --rail-border: #e5ddd3;
+  --rail-hover: rgba(38, 32, 27, 0.05);
+  --rail-active-bg: #b4532a;
+  --rail-active-fg: #faf6f1;
+}
+[data-theme-preset='sand'].dark {
+  --background: 26 14% 12%;
+  --foreground: 34 20% 88%;
+  --popover: 26 14% 15%;
+  --popover-foreground: 34 20% 88%;
+  --accent: 26 13% 20%;
+  --accent-foreground: 34 22% 92%;
+  --muted: 26 13% 16%;
+  --muted-foreground: 30 11% 62%;
+  --border: 26 11% 24%;
+  --primary: 20 68% 58%;
+  --primary-foreground: 26 20% 10%;
+
+  --rail-bg: #1a1613;
+  --rail-fg: #ddd4cb;
+  --rail-dim: #968b80;
+  --rail-border: rgba(221, 212, 203, 0.1);
+  --rail-active-bg: #b4532a;
+  --rail-active-fg: #faf6f1;
+}
+[data-theme-preset='sand'] body {
+  line-height: 1.58;
+}
+[data-theme-preset='sand'] .hf-table-shell thead tr,
+[data-theme-preset='sand'] .hf-table-shell thead th {
+  background-color: hsl(var(--muted) / 0.72);
+}
+
+/* 8. 清透磨砂（Aero Glass · macOS 现代毛玻璃悬浮质感） */
+[data-theme-preset='glass'] {
+  --background: 210 38% 97%;
+  --foreground: 215 32% 15%;
+  --popover: 210 40% 99%;
+  --popover-foreground: 215 32% 15%;
+  --accent: 206 38% 92%;
+  --accent-foreground: 215 32% 15%;
+  --muted: 208 32% 94%;
+  --muted-foreground: 214 15% 46%;
+  --border: 210 26% 88%;
+  --primary: 199 89% 40%;
+  --primary-foreground: 0 0% 100%;
+  --radius: 0.625rem;
+
+  --rail-bg: rgba(15, 27, 45, 0.92);
+  --rail-fg: #cde0f5;
+  --rail-dim: #7f9bb8;
+  --rail-brand: #ffffff;
+  --rail-border: rgba(148, 197, 245, 0.16);
+  --rail-hover: rgba(255, 255, 255, 0.08);
+  --rail-active-bg: #0284c7;
+  --rail-active-fg: #ffffff;
+}
+[data-theme-preset='glass'].rail-light:not(.dark) {
+  --rail-bg: rgba(241, 246, 251, 0.85);
+  --rail-fg: #2c4159;
+  --rail-dim: #688099;
+  --rail-brand: #0f2238;
+  --rail-border: rgba(148, 179, 210, 0.35);
+  --rail-hover: rgba(2, 132, 199, 0.07);
+  --rail-active-bg: #0284c7;
+  --rail-active-fg: #ffffff;
+}
+[data-theme-preset='glass'].dark {
+  --background: 216 36% 10%;
+  --foreground: 210 40% 95%;
+  --popover: 216 34% 13%;
+  --popover-foreground: 210 40% 95%;
+  --accent: 215 28% 19%;
+  --accent-foreground: 210 40% 97%;
+  --muted: 216 30% 14%;
+  --muted-foreground: 213 18% 66%;
+  --border: 215 24% 22%;
+  --primary: 198 92% 58%;
+  --primary-foreground: 216 42% 10%;
+
+  --rail-bg: rgba(10, 19, 34, 0.9);
+  --rail-fg: #cde0f5;
+  --rail-dim: #7f9bb8;
+  --rail-border: rgba(148, 197, 245, 0.14);
+  --rail-active-bg: #0284c7;
+  --rail-active-fg: #ffffff;
+}
+[data-theme-preset='glass'] .hf-topbar {
+  background-color: hsl(var(--background) / 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 2px 10px rgba(2, 132, 199, 0.06);
+}
+[data-theme-preset='glass'] .hf-rail-item-active {
+  background-image: linear-gradient(135deg, rgba(14, 165, 233, 0.92), rgba(2, 132, 199, 0.95)) !important;
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.28) !important;
+}
+[data-theme-preset='glass'] .hf-table-shell {
+  border-radius: var(--radius);
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+}
+
+/* 9. 绯红暗调（Crimson Ops · Raycast / 安全红队高质感酒红风） */
+[data-theme-preset='crimson'] {
+  --background: 340 20% 99%;
+  --foreground: 336 22% 14%;
+  --popover: 340 25% 100%;
+  --popover-foreground: 336 22% 14%;
+  --accent: 336 26% 94%;
+  --accent-foreground: 336 22% 14%;
+  --muted: 338 18% 96%;
+  --muted-foreground: 334 10% 46%;
+  --border: 336 16% 90%;
+  --primary: 335 78% 42%;
+  --primary-foreground: 0 0% 100%;
+  --radius: 0.375rem;
+
+  --rail-bg: #1c1218;
+  --rail-fg: #e2ced8;
+  --rail-dim: #9a7d8c;
+  --rail-brand: #fff5f8;
+  --rail-border: rgba(244, 114, 182, 0.14);
+  --rail-hover: rgba(255, 255, 255, 0.065);
+  --rail-active-bg: #be185d;
+  --rail-active-fg: #ffffff;
+}
+[data-theme-preset='crimson'].rail-light:not(.dark) {
+  --rail-bg: #faf3f6;
+  --rail-fg: #4a2e3c;
+  --rail-dim: #8c6b7b;
+  --rail-brand: #29131e;
+  --rail-border: #eedce4;
+  --rail-hover: rgba(190, 24, 93, 0.06);
+  --rail-active-bg: #be185d;
+  --rail-active-fg: #ffffff;
+}
+[data-theme-preset='crimson'].dark {
+  --background: 335 22% 8%;
+  --foreground: 336 25% 94%;
+  --popover: 335 20% 11%;
+  --popover-foreground: 336 25% 94%;
+  --accent: 335 18% 17%;
+  --accent-foreground: 336 28% 96%;
+  --muted: 335 18% 12%;
+  --muted-foreground: 334 12% 64%;
+  --border: 335 16% 20%;
+  --primary: 335 84% 62%;
+  --primary-foreground: 335 35% 10%;
+
+  --rail-bg: #130b10;
+  --rail-fg: #e2ced8;
+  --rail-dim: #9a7d8c;
+  --rail-border: rgba(244, 114, 182, 0.13);
+  --rail-active-bg: #be185d;
+  --rail-active-fg: #ffffff;
+}
+[data-theme-preset='crimson'] .hf-topbar {
+  box-shadow: inset 0 -1px 0 0 hsl(var(--primary) / 0.25);
+}
+[data-theme-preset='crimson'] .hf-rail-item-active {
+  background-color: rgba(219, 39, 119, 0.16) !important;
+  color: #fbcfe8 !important;
+  box-shadow: inset 2.5px 0 0 0 #ec4899 !important;
+}
+[data-theme-preset='crimson'].rail-light:not(.dark) .hf-rail-item-active {
+  background-color: rgba(190, 24, 93, 0.1) !important;
+  color: #9d174d !important;
+  box-shadow: inset 2.5px 0 0 0 #be185d !important;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 纤细常驻滚动条：内容超出时主动可见（无需悬停才出现），既直观又保持精致克制 */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.45) transparent;
+}
+.dark * {
+  scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+}
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.42);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.68);
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.32);
+}
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.55);
+}
+
+/* 全站无框扁平表格统一样式：圆角浅灰表头条 + 不折行表头 + 舒展行高 */
+.hf-table-shell table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.hf-table-shell thead tr {
+  background-color: hsl(var(--muted));
+  border-bottom: 0;
+}
+.hf-table-shell thead th {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  height: 44px;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 500;
+  background-color: hsl(var(--muted));
+  color: hsl(var(--muted-foreground));
+  border-bottom: 0;
+}
+.hf-table-shell thead th:first-child {
+  border-top-left-radius: 6px;
+  border-bottom-left-radius: 6px;
+}
+.hf-table-shell thead th:last-child {
+  border-top-right-radius: 6px;
+  border-bottom-right-radius: 6px;
+}
+.hf-table-shell tbody td {
+  padding-block: clamp(0.5rem, 1.25vh, 1rem);
+  border-bottom: 1px solid hsl(var(--border));
+}
+.hf-table-shell tbody tr:hover td {
+  background-color: hsl(var(--muted) / 0.55);
+}
+
+/* 表格左右冻结列（仅在容器宽度不足产生横向滚动时保持首尾列常驻，不透底） */
+.hf-table-shell th.hf-sticky-col,
+.hf-table-shell td.hf-sticky-col {
+  position: sticky;
+}
+.hf-table-shell th.hf-sticky-col {
+  z-index: 20;
+  background-color: hsl(var(--muted));
+}
+.hf-table-shell td.hf-sticky-col {
+  z-index: 5;
+  background-color: hsl(var(--background));
+}
+.hf-table-shell tbody tr:hover td.hf-sticky-col {
+  background-color: color-mix(in srgb, hsl(var(--background)) 45%, hsl(var(--muted)) 55%);
+}
+.hf-table-shell .hf-sticky-left-edge::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 1px;
+  background-color: hsl(var(--border) / 0.7);
+  box-shadow: 4px 0 8px -2px rgb(15 23 42 / 0.08);
+  opacity: 0;
+  transition: opacity 150ms ease;
+  pointer-events: none;
+}
+.hf-table-shell .hf-sticky-right-edge::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 1px;
+  background-color: hsl(var(--border) / 0.7);
+  box-shadow: -4px 0 8px -2px rgb(15 23 42 / 0.08);
+  opacity: 0;
+  transition: opacity 150ms ease;
+  pointer-events: none;
+}
+.hf-table-shell[data-pinned-left='1'] .hf-sticky-left-edge::after {
+  opacity: 1;
+}
+.hf-table-shell[data-pinned-right='1'] .hf-sticky-right-edge::before {
+  opacity: 1;
+}
+
+/* 会话建立连接过渡层：纯 GPU transform 加密隧道脉冲与雷达波纹 */
+@keyframes jg-tunnel-flow {
+  0% {
+    transform: translateX(-120%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(320%);
+    opacity: 0;
+  }
+}
+
+@keyframes jg-radar-ping {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.65;
+  }
+  70% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+}
+
+.jg-tunnel-beam {
+  animation: jg-tunnel-flow 1.45s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.jg-radar-ring {
+  animation: jg-radar-ping 1.9s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+/* 轻量富文本编辑器（Tiptap / ProseMirror）内容区排版 */
+.hopfort-rte .ProseMirror {
+  outline: none;
+  font-size: 13px;
+  line-height: 1.65;
+  color: hsl(var(--foreground));
+}
+.hopfort-rte .ProseMirror > * + * {
+  margin-top: 0.45rem;
+}
+.hopfort-rte .ProseMirror h2 {
+  font-size: 15px;
+  font-weight: 600;
+}
+.hopfort-rte .ProseMirror h3 {
+  font-size: 14px;
+  font-weight: 600;
+}
+.hopfort-rte .ProseMirror ul {
+  list-style-type: disc;
+  padding-left: 1.25rem;
+}
+.hopfort-rte .ProseMirror ol {
+  list-style-type: decimal;
+  padding-left: 1.25rem;
+}
+.hopfort-rte .ProseMirror code {
+  border-radius: 4px;
+  background: hsl(var(--muted));
+  padding: 0.1rem 0.35rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+}
+.hopfort-rte .ProseMirror blockquote {
+  border-left: 3px solid hsl(var(--border));
+  padding-left: 0.75rem;
+  color: hsl(var(--muted-foreground));
+}
+.hopfort-rte .ProseMirror table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.hopfort-rte .ProseMirror th,
+.hopfort-rte .ProseMirror td {
+  border: 1px solid hsl(var(--border));
+  padding: 5px 8px;
+  vertical-align: top;
+}
+.hopfort-rte .ProseMirror th {
+  background: hsl(var(--muted) / 0.5);
+  font-weight: 600;
+}
+.hopfort-rte .ProseMirror a {
+  color: hsl(var(--primary));
+  text-decoration: underline;
+}

@@ -1,0 +1,814 @@
+.login-scene {
+  --foreground: 218 49% 18%;
+  --muted-foreground: 216 17% 45%;
+  --border: 217 30% 86%;
+  --primary: 221 84% 52%;
+  --destructive: 0 72% 48%;
+  --login-edge: clamp(24px, 5vw, 96px);
+  --login-paper: white;
+  --login-button: hsl(var(--primary));
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  min-height: 100svh;
+  padding-block: 96px;
+  color-scheme: light;
+  color: hsl(var(--foreground));
+  background: var(--login-paper);
+}
+.login-motion::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--login-art, none) center / var(--art-size, 100% 100%) no-repeat;
+}
+.login-scene .login-picker {
+  position: absolute;
+  top: clamp(20px, 5vh, 52px);
+  right: var(--login-edge);
+  color: hsl(var(--foreground));
+  background: var(--login-paper);
+  border: 1px solid hsl(var(--border));
+  z-index: 1;
+}
+.login-picker:is(:hover, [data-state='open']) {
+  color: hsl(var(--primary));
+}
+.login-scene footer {
+  position: absolute;
+  bottom: 4vh;
+  inset-inline: var(--login-edge);
+  font-size: 12px;
+  letter-spacing: 0.4px;
+  color: hsl(var(--muted-foreground));
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.login-intro,
+.login-summary,
+.login-title > img {
+  display: none;
+}
+.login-content {
+  display: grid;
+  place-items: center;
+}
+.login-scene form {
+  width: min(400px, 86%);
+  display: grid;
+  gap: 24px;
+}
+.login-title {
+  margin-bottom: 12px;
+  overflow-wrap: anywhere;
+}
+.login-title h1 {
+  font-size: 32px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.login-title p {
+  font-size: 15px;
+  margin-top: 9px;
+  color: hsl(var(--muted-foreground));
+}
+.login-scene label {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.login-scene input {
+  height: 50px;
+  font-size: 15px;
+}
+.login-scene input::placeholder {
+  font-size: 14px;
+}
+.login-field {
+  position: relative;
+}
+.login-field > svg {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  left: 16px;
+  width: 18px;
+  pointer-events: none;
+  color: hsl(var(--muted-foreground));
+}
+.login-field input {
+  padding-inline: 44px;
+}
+.login-field button {
+  right: 12px;
+}
+.login-field button svg {
+  width: 17px;
+  height: 17px;
+}
+.login-scene .login-submit {
+  position: relative;
+  height: 50px;
+  margin-top: 8px;
+  background: var(--login-button);
+  color: white;
+  font-size: 16px;
+  letter-spacing: 2px;
+}
+.login-submit svg {
+  position: absolute;
+  right: 18px;
+  width: 19px;
+}
+.login-scene[data-layout='center'] :is(.login-title, footer) {
+  text-align: center;
+}
+.login-scene[data-layout='center'] h1 {
+  font-size: 28px;
+}
+.login-scene[data-layout='center'] .login-title > img {
+  display: block;
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 20px;
+}
+.login-scene[data-style='U'] {
+  --login-art: url('../assets/U.webp');
+  --login-button: #1a3556;
+  --primary: 214 78% 40%;
+}
+.login-scene[data-style='U'] .login-submit {
+  border-radius: 25px;
+}
+@media (max-width: 760px) {
+  .login-motion::before {
+    opacity: 0.5;
+  }
+  .login-scene .login-picker {
+    right: 16px;
+  }
+  .login-scene form {
+    gap: 18px;
+  }
+}
+.login-scene:not([data-layout='center']) .login-intro {
+  display: block;
+}
+.login-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+  max-width: 100%;
+}
+.login-brand img {
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+.login-brand span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.login-brand strong {
+  flex: none;
+  font-size: 17px;
+  letter-spacing: 2px;
+  font-weight: 550;
+  line-height: 1;
+  border-left: 1px solid hsl(var(--border));
+  padding-left: 14px;
+}
+.login-summary p {
+  font-size: clamp(26px, 3vw, 64px);
+  font-weight: 600;
+  letter-spacing: 2px;
+  margin-bottom: 14px;
+}
+.login-summary span {
+  font-size: clamp(14px, 1.1vw, 19px);
+  color: hsl(var(--muted-foreground));
+}
+.login-scene[data-style='T'] {
+  --login-art: url('../assets/T.webp');
+  --login-paper: #f2f7ff;
+}
+.login-scene[data-style='T'] form {
+  width: min(486px, 89%);
+  padding: 48px;
+  background: white;
+  border-radius: 14px;
+  box-shadow: 0 16px 60px #24477512;
+  border: 1px solid hsl(var(--border) / 0.5);
+}
+.login-scene[data-style='T'] h1 {
+  font-size: 27px;
+}
+.login-scene:is([data-layout='card'], [data-layout='split']) .login-brand {
+  position: absolute;
+  top: clamp(20px, 5vh, 52px);
+  left: var(--login-edge);
+  max-width: 40%;
+}
+@media (min-width: 851px) {
+  .login-scene[data-layout='card'] .login-summary {
+    display: block;
+    position: absolute;
+    top: 23%;
+    left: 8%;
+  }
+  .login-scene[data-layout='card'] .login-content {
+    margin-left: 54%;
+  }
+}
+@media (max-width: 850px) {
+  .login-scene:not([data-layout='center']) .login-brand {
+    position: absolute;
+    top: 22px;
+    left: 16px;
+    max-width: calc(100% - 152px);
+    gap: 8px;
+    font-size: 19px;
+  }
+  .login-scene:not([data-layout='center']) .login-picker {
+    top: 24px;
+    right: 16px;
+  }
+  .login-scene[data-style='T'] form {
+    padding: 30px 24px;
+  }
+  .login-scene footer {
+    text-align: center;
+  }
+}
+@media (max-width: 480px) {
+  .login-brand strong {
+    display: none;
+  }
+}
+.login-scene[data-style='W'] {
+  --login-paper: #f5f7fa;
+  --primary: 214 62% 21%;
+}
+.login-scene[data-style='W'] .login-content {
+  width: min(1000px, 88%);
+  margin: auto;
+  background: white;
+  border: 1px solid hsl(var(--border) / 0.75);
+  border-radius: 12px;
+  box-shadow: 0 16px 44px #17244209;
+  padding: clamp(32px, 7vh, 72px) 0;
+}
+.login-scene[data-style='W'] h1 {
+  font-size: 26px;
+}
+.login-scene[data-style='W'] .login-title {
+  margin-bottom: 3px;
+}
+@media (min-width: 851px) {
+  .login-scene[data-style='W'] .login-content {
+    grid-template-columns: 47% 53%;
+  }
+  .login-scene[data-style='W'] .login-intro {
+    width: 100%;
+    padding-inline: 14% 4%;
+    border-right: 1px solid hsl(var(--border));
+    min-height: 90%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .login-scene[data-style='W'] .login-brand {
+    font-size: 30px;
+  }
+  .login-scene[data-style='W'] .login-summary {
+    display: block;
+    margin: 34px 0 50px;
+  }
+  .login-scene[data-style='W'] .login-summary p {
+    font-size: clamp(23px, 2.3vw, 36px);
+  }
+  .login-scene[data-style='W'] .login-summary span {
+    font-size: 14px;
+  }
+  .login-scene[data-style='W'] form {
+    width: 74%;
+  }
+  .login-scene[data-style='W'] footer {
+    text-align: center;
+  }
+}
+.login-scene[data-style='P'] {
+  --login-art: url('../assets/P.webp');
+  --primary: 176 94% 25%;
+  --foreground: 186 63% 14%;
+}
+.login-scene[data-style='P'] h1 {
+  font-size: 34px;
+}
+@media (min-width: 851px) {
+  .login-scene[data-layout='split'] .login-motion {
+    left: 46%;
+    --art-size: contain;
+    background-color: var(--art-paper, #e4f2f2);
+  }
+  .login-scene[data-layout='split'] .login-content {
+    width: 46%;
+  }
+}
+@media (max-width: 850px) {
+  .login-scene[data-layout='split'] .login-motion {
+    display: none;
+  }
+}
+.login-scene[data-style='O'] {
+  --login-art: url('../assets/O.webp');
+  --login-paper: #0a1627;
+  --foreground: 214 100% 98%;
+  --muted-foreground: 213 22% 74%;
+  --border: 215 22% 36%;
+  --primary: 220 90% 58%;
+  --destructive: 0 100% 76%;
+  color-scheme: dark;
+}
+.login-scene[data-style='O'] .login-title > img {
+  width: 54px;
+  height: 54px;
+}
+.login-scene[data-style='O'] input {
+  background-color: hsl(var(--foreground) / 0.04);
+}
+.login-scene[data-style='O'] .login-picker:hover {
+  color: white;
+}
+.login-scene[data-style='B'] {
+  --login-art: url('../assets/B.webp');
+}
+.login-scene[data-style='B'] .login-title > img {
+  width: 58px;
+  height: 58px;
+}
+.login-scene[data-style='B'] .login-title p {
+  letter-spacing: 3px;
+}
+.login-scene[data-style='B'] form {
+  width: min(390px, 86%);
+}
+.login-scene[data-style='B'] input {
+  background-color: hsl(0 0% 100%/0.6);
+}
+.login-scene[data-style='K'] {
+  --login-art: url('../assets/K.webp');
+  --login-paper: #f8fafc;
+  --art-paper: #dff4ee;
+  --primary: 176 100% 21%;
+  --foreground: 180 50% 15%;
+}
+.login-scene[data-style='K'] input {
+  background: white;
+}
+
+.login-motion {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: clip;
+  pointer-events: none;
+}
+.login-motion svg {
+  display: none;
+}
+.login-motion svg.login-art-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* G · 几何棱镜（浅靛蓝浮动几何 + 右侧浮卡） */
+.login-scene[data-style='G'] {
+  --login-paper: #f3f5fc;
+  --primary: 234 74% 55%;
+  --foreground: 230 42% 18%;
+}
+.login-scene[data-style='G'] form {
+  width: min(476px, 89%);
+  padding: 46px;
+  background: rgba(255, 255, 255, 0.94);
+  border-radius: 16px;
+  box-shadow: 0 20px 56px rgba(59, 73, 223, 0.09);
+  border: 1px solid rgba(99, 102, 241, 0.16);
+}
+.login-scene[data-style='G'] h1 {
+  font-size: 27px;
+}
+@media (max-width: 850px) {
+  .login-scene[data-style='G'] form {
+    padding: 30px 24px;
+  }
+}
+
+.login-field:focus-within > svg {
+  color: hsl(var(--primary));
+}
+
+/* 所有轻量动效均仅操作 transform / opacity（GPU 合成层），切后台自动暂停 */
+@media (prefers-reduced-motion: no-preference) {
+  .login-scene:has(.login-motion[data-paused]) {
+    --motion-state: paused;
+  }
+  .login-submit svg,
+  .login-field > svg,
+  .login-picker svg {
+    transition:
+      transform 180ms ease,
+      color 180ms ease;
+  }
+  .login-submit:is(:hover, :focus-visible):enabled svg {
+    transform: translateX(5px);
+  }
+  .login-field:focus-within > svg {
+    transform: translateY(-50%) scale(1.12);
+  }
+  .login-picker[data-state='open'] svg {
+    transform: rotate(-20deg);
+  }
+
+  .login-motion svg.login-fx-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* U · 极简留白：斜向流光 + 柔和中心呼吸光晕与极细旋转轨道 */
+  .login-scene[data-style='U'] .login-motion::after {
+    content: '';
+    position: absolute;
+    top: -10%;
+    left: 12%;
+    width: 7%;
+    height: 65%;
+    background: linear-gradient(90deg, transparent, white, transparent);
+    animation: login-glint 6s ease-in-out infinite var(--motion-state, running);
+  }
+  .lm-u-orb {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: lm-breathe 9s ease-in-out infinite alternate var(--motion-state, running);
+  }
+  .lm-u-ring-1 {
+    transform-origin: 720px 450px;
+    animation: lm-spin 42s linear infinite var(--motion-state, running);
+  }
+  .lm-u-ring-2 {
+    transform-origin: 720px 450px;
+    animation: lm-spin 58s linear infinite reverse var(--motion-state, running);
+  }
+
+  /* B · 层叠曲面：背景轻柔起伏 + 两条曲面流光缓滑 */
+  .login-scene[data-style='B'] .login-motion::before {
+    animation: login-wave 9s ease-in-out infinite alternate var(--motion-state, running);
+  }
+  .lm-b-sheen-1 {
+    animation: lm-sheen-a 12s ease-in-out infinite alternate var(--motion-state, running);
+  }
+  .lm-b-sheen-2 {
+    animation: lm-sheen-b 15s ease-in-out infinite alternate var(--motion-state, running);
+  }
+
+  /* O · 深色居中：盾牌脉冲光晕 + 顶层微极光呼吸 + 微星闪烁 */
+  .login-scene[data-style='O'] .login-title {
+    position: relative;
+  }
+  .login-scene[data-style='O'] .login-title::before {
+    content: '';
+    position: absolute;
+    top: 27px;
+    left: 50%;
+    translate: -50% -50%;
+    width: 170px;
+    aspect-ratio: 1;
+    pointer-events: none;
+    background: radial-gradient(circle, #399aff55, transparent 65%);
+    animation: login-pulse 3s ease-in-out infinite alternate var(--motion-state, running);
+  }
+  .lm-o-halo {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: lm-breathe 12s ease-in-out infinite alternate var(--motion-state, running);
+  }
+  .lm-star {
+    animation: lm-twinkle 4.5s ease-in-out infinite var(--motion-state, running);
+  }
+  .lm-star-2 {
+    animation-delay: -1.1s;
+  }
+  .lm-star-3 {
+    animation-delay: -2.3s;
+  }
+  .lm-star-4 {
+    animation-delay: -3.4s;
+  }
+
+  /* G · 几何棱镜：多边形慢速漂浮微旋 */
+  .lm-prism-1 {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: lm-float-rotate 18s ease-in-out infinite alternate var(--motion-state, running);
+  }
+  .lm-prism-2 {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: lm-float-rotate-rev 22s ease-in-out infinite alternate var(--motion-state, running);
+  }
+  .lm-prism-3 {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: lm-drift-b 15s ease-in-out infinite alternate var(--motion-state, running);
+  }
+
+  .lm-delay-2 {
+    animation-delay: -1.2s;
+  }
+  .lm-delay-3 {
+    animation-delay: -2.4s;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (min-width: 851px) {
+  /* W · 横向双栏：中缝竖向光轨 + 外围四角几何环缓漂 */
+  .login-scene[data-style='W'] .login-intro {
+    position: relative;
+  }
+  .login-scene[data-style='W'] .login-intro::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: -1px;
+    width: 2px;
+    height: 25%;
+    background: linear-gradient(transparent, #547aae, transparent);
+    animation: login-trace 4s ease-in-out infinite alternate var(--motion-state, running);
+  }
+  .lm-w-drift-1 {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: lm-float-rotate 20s ease-in-out infinite alternate var(--motion-state, running);
+  }
+  .lm-w-drift-2 {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: lm-float-rotate-rev 24s ease-in-out infinite alternate var(--motion-state, running);
+  }
+
+  /* T · 浅色网络 & P · 访问节点：保留原核心信号扩散 + 叠加多节点涟漪/轨道 */
+  .login-scene:is([data-style='P'], [data-style='T']) .login-motion::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    translate: -50% -50%;
+    aspect-ratio: 1;
+    border: 2px solid hsl(var(--primary) / 0.55);
+    animation: login-signal 3s ease-out infinite var(--motion-state, running);
+  }
+  .login-scene[data-style='T'] .login-motion::after {
+    left: 28%;
+    top: 56%;
+    width: 38px;
+    background: radial-gradient(circle, hsl(var(--primary)) 10%, transparent 20%);
+  }
+  .lm-net-ring {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: lm-ping 3.6s ease-out infinite var(--motion-state, running);
+  }
+  .lm-net-dot-1 {
+    animation: lm-net-hop-1 5.5s ease-in-out infinite var(--motion-state, running);
+  }
+  .lm-net-dot-2 {
+    animation: lm-net-hop-2 6.2s ease-in-out infinite var(--motion-state, running);
+    animation-delay: -2.2s;
+  }
+
+  .login-scene[data-style='P'] .login-motion {
+    container-type: size;
+  }
+  .login-scene[data-style='P'] .login-motion::after {
+    left: 50%;
+    top: 50%;
+    width: min(26cqw, 22.5cqh);
+  }
+  .lm-p-orbit {
+    transform-origin: 400px 450px;
+    animation: lm-spin 22s linear infinite var(--motion-state, running);
+  }
+  .lm-p-echo {
+    transform-origin: 400px 450px;
+    animation: lm-ping 3.8s ease-out infinite var(--motion-state, running);
+    animation-delay: -1.5s;
+  }
+
+  /* K · 云端机房：原机柜指示灯闪烁 + 纵向光纤脉冲上行 */
+  .login-scene[data-style='K'] .login-motion svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .login-scene[data-style='K'] .login-motion svg g > g {
+    animation: login-blink 3.2s ease-in-out infinite var(--motion-state, running);
+  }
+  .login-scene[data-style='K'] .login-motion svg g > g:nth-child(2) {
+    animation-delay: -0.8s;
+  }
+  .login-scene[data-style='K'] .login-motion svg g > g:nth-child(3) {
+    animation-delay: -1.6s;
+  }
+  .login-scene[data-style='K'] .login-motion svg g > g:nth-child(4) {
+    animation-delay: -2.4s;
+  }
+  .lm-k-fiber {
+    animation: lm-fiber-up 4.6s linear infinite var(--motion-state, running);
+  }
+}
+
+@keyframes login-glint {
+  0% {
+    transform: rotate(37deg) translateX(-140%);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.85;
+  }
+  55%,
+  100% {
+    transform: rotate(37deg) translateX(140%);
+    opacity: 0;
+  }
+}
+@keyframes login-wave {
+  from {
+    transform: scale(1.06) translate(-2%, 2%);
+  }
+  to {
+    transform: scale(1.06) translate(2%, -2%);
+  }
+}
+@keyframes login-pulse {
+  from {
+    transform: scale(0.65);
+    opacity: 0.3;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes login-trace {
+  to {
+    transform: translateY(300%);
+  }
+}
+@keyframes login-signal {
+  from {
+    transform: scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+@keyframes login-blink {
+  0%,
+  40%,
+  100% {
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+}
+@keyframes lm-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes lm-ping {
+  0% {
+    transform: scale(0.4);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+@keyframes lm-breathe {
+  from {
+    transform: scale(0.94) translateY(-8px);
+    opacity: 0.72;
+  }
+  to {
+    transform: scale(1.07) translateY(10px);
+    opacity: 1;
+  }
+}
+@keyframes lm-twinkle {
+  0%,
+  100% {
+    opacity: 0.16;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+@keyframes lm-sheen-a {
+  from {
+    transform: translate3d(-4%, 14px, 0);
+    opacity: 0.45;
+  }
+  to {
+    transform: translate3d(4%, -14px, 0);
+    opacity: 0.9;
+  }
+}
+@keyframes lm-sheen-b {
+  from {
+    transform: translate3d(4%, -10px, 0);
+    opacity: 0.4;
+  }
+  to {
+    transform: translate3d(-4%, 12px, 0);
+    opacity: 0.8;
+  }
+}
+@keyframes lm-net-hop-1 {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  15%,
+  80% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(290px, 90px, 0);
+    opacity: 0;
+  }
+}
+@keyframes lm-net-hop-2 {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  15%,
+  80% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(185px, -225px, 0);
+    opacity: 0;
+  }
+}
+@keyframes lm-fiber-up {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  18%,
+  82% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateY(-760px);
+    opacity: 0;
+  }
+}
+@keyframes lm-float-rotate {
+  from {
+    transform: translate3d(0, -14px, 0) rotate(-6deg);
+  }
+  to {
+    transform: translate3d(18px, 16px, 0) rotate(10deg);
+  }
+}
+@keyframes lm-float-rotate-rev {
+  from {
+    transform: translate3d(12px, 12px, 0) rotate(8deg);
+  }
+  to {
+    transform: translate3d(-16px, -14px, 0) rotate(-10deg);
+  }
+}
+@keyframes lm-drift-b {
+  from {
+    transform: translate3d(4%, 3%, 0) scale(1.05);
+  }
+  to {
+    transform: translate3d(-5%, -4%, 0) scale(0.96);
+  }
+}
