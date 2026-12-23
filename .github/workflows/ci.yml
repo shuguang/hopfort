@@ -32,7 +32,8 @@ jobs:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
       - run: test -s LICENSE && grep -q "Apache License" LICENSE
-      - run: cargo clippy --all-targets -- -D warnings
+      - run: mkdir -p web-ui/dist
+      - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: cargo test --workspace
 
   web:
