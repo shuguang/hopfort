@@ -1,0 +1,26 @@
+name: Bug 反馈
+description: 反馈使用中遇到的异常或报错
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！提交前可先查阅 [使用手册](https://hopfort.busoft.cn/docs/) 或搜索已有 Issues。
+
+  - type: textarea
+    id: description
+    attributes:
+      label: 问题描述与复现步骤
+      description: 简单说明你做了什么操作、遇到了什么现象（可直接粘贴报错日志或拖入截图，注意隐去密码/密钥）
+      placeholder: 例如：通过 Web SSH 连接主机时提示 ...
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: 版本与环境（选填）
+      placeholder: 例如：v0.1.0 / Docker 部署 / Chrome
+    validations:
+      required: false

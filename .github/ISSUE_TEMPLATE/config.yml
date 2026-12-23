@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 📖 使用手册与部署文档
+    url: https://hopfort.busoft.cn/docs/
+    about: 部署、配置、SSH 网关与常见问题可先查阅官方文档
+  - name: 🌐 HopFort 官方网站
+    url: https://hopfort.busoft.cn/
+    about: 查看产品特性与版本动态
