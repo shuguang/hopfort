@@ -728,34 +728,59 @@ pub async fn batch_change_group(
     Json(req): Json<BatchGroupRequest>,
 ) -> ApiResult<Json<serde_json::Value>> {
     user.require_perm(PERM_ASSET_HOST_UPDATE)?;
-    let mut tx = state.pool.begin().await?;
-    let group_exists: Option<(Uuid,)> =
-        sqlx::query_as("SELECT id FROM tb_asset_groups WHERE id = $1 FOR SHARE")
-            .bind(req.group_id)
-            .fetch_optional(&mut *tx)
-            .await?;
-    if group_exists.is_none() {
-        return Err(ApiError(AppError::NotFound("目标资产分组不存在或已被删除".to_owned())));
+    if req.asset_ids.is_empty() {
+        return Err(ApiError(AppError::Validation(
+            "请至少选择一台需要移动的资产".to_owned(),
+        )));
     }
-    let affected =
-        sqlx::query("UPDATE tb_assets SET group_id = $1, updated_at = NOW() WHERE id = ANY($2)")
-            .bind(req.group_id)
-            .bind(&req.asset_ids)
-            .execute(&mut *tx)
-            .await?
-            .rows_affected();
-    tx.commit().await?;
-    record_change_log(
-        &state.pool,
-        &user,
-        "ASSET_BATCH_GROUP",
-        "ASSET",
-        Some(req.group_id.to_string()),
-        None,
-        Some(serde_json::json!({ "updated": affected })),
+    if req.asset_ids.len() > hopfort_types::MAX_BATCH_ASSET_IDS {
+        return Err(ApiError(AppError::Validation(format!(
+            "单次批量移动最多支持 {} 台资产",
+            hopfort_types::MAX_BATCH_ASSET_IDS
+        ))));
+    }
+    let mut tx = state.pool.begin().await?;
+    let group_row: Option<(Uuid, String)> = sqlx::query_as(
+        "SELECT id, group_name FROM tb_asset_groups WHERE id = $1 FOR SHARE",
     )
-    .await;
-    Ok(Json(serde_json::json!({ "updated": affected })))
+    .bind(req.group_id)
+    .fetch_optional(&mut *tx)
+    .await?;
+    let Some((_, group_name)) = group_row else {
+        return Err(ApiError(AppError::NotFound(
+            "目标资产分组不存在或已被删除".to_owned(),
+        )));
+    };
+    let affected = sqlx::query(
+        "UPDATE tb_assets SET group_id = $1, updated_at = NOW() WHERE id = ANY($2) AND group_id <> $1",
+    )
+    .bind(req.group_id)
+    .bind(&req.asset_ids)
+    .execute(&mut *tx)
+    .await?
+    .rows_affected();
+    tx.commit().await?;
+    if affected > 0 {
+        record_change_log(
+            &state.pool,
+            &user,
+            "ASSET_BATCH_GROUP",
+            "ASSET",
+            Some(req.group_id.to_string()),
+            None,
+            Some(serde_json::json!({
+                "target_group_id": req.group_id,
+                "target_group_name": group_name,
+                "requested": req.asset_ids.len(),
+                "updated": affected,
+            })),
+        )
+        .await;
+    }
+    Ok(Json(serde_json::json!({
+        "updated": affected,
+        "group_name": group_name,
+    })))
 }
 
 #[utoipa::path(

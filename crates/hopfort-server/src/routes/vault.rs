@@ -16,9 +16,7 @@ use uuid::Uuid;
 use crate::audit::record_change_log;
 use crate::auth::AuthUser;
 use crate::error::{ApiError, ApiResult};
-use crate::routes::pagination::{
-    PageResponse, PageSearchQuery, build_like_pattern, normalize_page,
-};
+use crate::routes::pagination::{PageResponse, build_like_pattern, normalize_page};
 use crate::state::AppState;
 
 pub fn router() -> Router<AppState> {
@@ -105,11 +103,37 @@ struct VaultPayload<'a> {
     passphrase: Option<&'a str>,
 }
 
+#[derive(Debug, Default, Deserialize)]
+pub struct CredentialPageQuery {
+    pub q: Option<String>,
+    pub cred_type: Option<String>,
+    pub page: Option<u32>,
+    pub page_size: Option<u32>,
+}
+
+fn normalize_cred_type_filter(raw: Option<&str>) -> Result<Option<&'static str>, ApiError> {
+    let Some(trimmed) = raw.map(str::trim).filter(|s| !s.is_empty()) else {
+        return Ok(None);
+    };
+    if trimmed.eq_ignore_ascii_case("ALL") {
+        return Ok(None);
+    }
+    if trimmed.eq_ignore_ascii_case("PASSWORD") {
+        return Ok(Some("PASSWORD"));
+    }
+    if trimmed.eq_ignore_ascii_case("SSH_KEY") {
+        return Ok(Some("SSH_KEY"));
+    }
+    Err(ApiError(AppError::Validation(format!(
+        "不支持的凭据类型筛选：{trimmed}"
+    ))))
+}
+
 #[utoipa::path(get, path = "/api/v1/vault/credentials/page", responses((status = 200, body = PageResponse<CredentialItem>)))]
 pub async fn list_credentials_page(
     State(state): State<AppState>,
     user: AuthUser,
-    Query(q): Query<PageSearchQuery>,
+    Query(q): Query<CredentialPageQuery>,
 ) -> ApiResult<Json<PageResponse<CredentialItem>>> {
     user.require_any_perm(&[
         PERM_VAULT_CRED_READ,
@@ -119,6 +143,7 @@ pub async fn list_credentials_page(
 
     let (page, page_size, limit, offset) = normalize_page(q.page, q.page_size);
     let like = build_like_pattern(q.q.as_deref());
+    let cred_type = normalize_cred_type_filter(q.cred_type.as_deref())?;
 
     let total: i64 = sqlx::query_scalar(
         r#"
@@ -130,9 +155,11 @@ pub async fn list_credentials_page(
                OR c.login_username ILIKE $1 ESCAPE '\'
                OR c.remark ILIKE $1 ESCAPE '\'
                OR c.cred_type ILIKE $1 ESCAPE '\')
+          AND ($2::TEXT IS NULL OR c.cred_type = $2)
         "#,
     )
     .bind(&like)
+    .bind(cred_type)
     .fetch_one(&state.pool)
     .await?;
 
@@ -160,11 +187,13 @@ pub async fn list_credentials_page(
                OR c.login_username ILIKE $1 ESCAPE '\'
                OR c.remark ILIKE $1 ESCAPE '\'
                OR c.cred_type ILIKE $1 ESCAPE '\')
+          AND ($2::TEXT IS NULL OR c.cred_type = $2)
         ORDER BY c.created_at DESC
-        LIMIT $2 OFFSET $3
+        LIMIT $3 OFFSET $4
         "#,
     )
     .bind(&like)
+    .bind(cred_type)
     .bind(limit)
     .bind(offset)
     .fetch_all(&state.pool)

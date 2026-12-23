@@ -51,6 +51,8 @@ pub const DEFAULT_BACKUP_INTERVAL_HOURS: u32 = 24;
 // 默认分页与查询
 pub const DEFAULT_PAGE_SIZE: u32 = 20;
 pub const MAX_PAGE_SIZE: u32 = 200;
+/// 单次批量资产操作允许的最大资产数量上限
+pub const MAX_BATCH_ASSET_IDS: usize = 1000;
 
 // 默认文件与录像阈值
 pub const DEFAULT_MAX_TRANSFER_FILE_BYTES: u64 = 500 * 1024 * 1024;
@@ -266,3 +268,13 @@ pub const DEFAULT_SNIPPET_CATEGORY: &str = "默认分组";
 
 /// 防自锁预检警告统一前缀（前后端共享协议，用于触发二次确认弹窗）
 pub const SELF_LOCKOUT_WARNING_PREFIX: &str = "SELF_LOCKOUT_WARNING:";
+
+/// 版本更新检查与匿名心跳默认地址（独立服务 upgrade.busoft.cn）
+pub const DEFAULT_UPDATE_CHECK_URL: &str = "https://upgrade.busoft.cn/api/v1/hopfort/check";
+pub const DEFAULT_RELEASES_URL: &str = "https://github.com/shuguang/hopfort/releases";
+pub const DEFAULT_UPDATE_CHECK_INITIAL_DELAY_SECS: u64 = 30;
+pub const DEFAULT_UPDATE_CHECK_INTERVAL_SECS: u64 = 6 * 3600;
+pub const DEFAULT_UPDATE_CHECK_CONNECT_TIMEOUT_SECS: u64 = 3;
+pub const DEFAULT_UPDATE_CHECK_TIMEOUT_SECS: u64 = 5;
+pub const DEFAULT_UPGRADE_COMMAND: &str = "hopfort upgrade";
+pub const SETTING_INSTANCE_META: &str = "instance_meta";

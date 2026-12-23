@@ -48,6 +48,26 @@ pub struct SessionLogQuery {
     pub page_size: Option<u32>,
     pub asset_name: Option<String>,
     pub username: Option<String>,
+    pub protocol: Option<String>,
+}
+
+fn normalize_protocol_filter(raw: Option<&str>) -> Result<Option<&'static str>, ApiError> {
+    let Some(trimmed) = raw.map(str::trim).filter(|s| !s.is_empty()) else {
+        return Ok(None);
+    };
+    if trimmed.eq_ignore_ascii_case("ALL") {
+        return Ok(None);
+    }
+    match trimmed.to_ascii_uppercase().as_str() {
+        "SSH" => Ok(Some("SSH")),
+        "SFTP" => Ok(Some("SFTP")),
+        "RDP" => Ok(Some("RDP")),
+        "VNC" => Ok(Some("VNC")),
+        "TELNET" => Ok(Some("TELNET")),
+        _ => Err(ApiError(AppError::Validation(format!(
+            "不支持的协议类型筛选：{trimmed}"
+        )))),
+    }
 }
 
 #[derive(Debug, Default, Deserialize)]
@@ -331,6 +351,7 @@ pub async fn list_session_logs(
         .as_deref()
         .map(str::trim)
         .filter(|s| !s.is_empty());
+    let protocol_filter = normalize_protocol_filter(q.protocol.as_deref())?;
 
     let (total,): (i64,) = sqlx::query_as(
         r#"
@@ -348,11 +369,13 @@ pub async fn list_session_logs(
         )
         AND ($2::text IS NULL OR asset_name = $2)
         AND ($3::text IS NULL OR username = $3)
+        AND ($4::text IS NULL OR UPPER(protocol) = $4)
         "#,
     )
     .bind(&pattern)
     .bind(asset_filter)
     .bind(user_filter)
+    .bind(protocol_filter)
     .fetch_one(&state.pool)
     .await?;
 
@@ -391,13 +414,15 @@ pub async fn list_session_logs(
         )
         AND ($2::text IS NULL OR asset_name = $2)
         AND ($3::text IS NULL OR username = $3)
+        AND ($4::text IS NULL OR UPPER(protocol) = $4)
         ORDER BY started_at DESC
-        LIMIT $4 OFFSET $5
+        LIMIT $5 OFFSET $6
         "#,
     )
     .bind(&pattern)
     .bind(asset_filter)
     .bind(user_filter)
+    .bind(protocol_filter)
     .bind(limit)
     .bind(offset)
     .fetch_all(&state.pool)
@@ -777,6 +802,7 @@ pub async fn search_recordings(
 pub struct AuditExportQuery {
     pub q: Option<String>,
     pub risk_only: Option<bool>,
+    pub protocol: Option<String>,
 }
 
 fn escape_audit_csv_cell(raw: &str) -> String {
@@ -893,6 +919,7 @@ pub async fn export_audit_csv(
             "hopfort-change-logs"
         }
         "sessions" => {
+            let protocol_filter = normalize_protocol_filter(q.protocol.as_deref())?;
             push_csv_row(
                 &mut csv,
                 &[
@@ -928,11 +955,13 @@ pub async fn export_audit_csv(
                        asset_name, asset_address, account_name, started_at, ended_at, close_reason
                 FROM tb_aud_sessions
                 WHERE ($1::text IS NULL OR session_code ILIKE $1 ESCAPE '\' OR username ILIKE $1 ESCAPE '\' OR asset_name ILIKE $1 ESCAPE '\' OR asset_address ILIKE $1 ESCAPE '\' OR account_name ILIKE $1 ESCAPE '\' OR protocol ILIKE $1 ESCAPE '\' OR entry_channel ILIKE $1 ESCAPE '\')
+                  AND ($2::text IS NULL OR UPPER(protocol) = $2)
                 ORDER BY started_at DESC, id DESC
-                LIMIT $2
+                LIMIT $3
                 "#,
             )
             .bind(pattern.as_deref())
+            .bind(protocol_filter)
             .bind(limit)
             .fetch_all(&state.pool)
             .await?;

@@ -13,11 +13,14 @@ export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> 
   hidePasswordToggle?: boolean;
 }
 
+const TEXT_TOOLTIP_TYPES = new Set([undefined, 'text', 'search', 'url', 'email', 'tel']);
+
 export const Input = React.forwardRef<HTMLInputElement, InputProps>(
   ({ className, invalid, type, hidePasswordToggle = false, disabled, ...props }, ref) => {
     const [revealed, setRevealed] = React.useState(false);
     const isPassword = type === 'password' && !hidePasswordToggle;
     const effectiveType = isPassword ? (revealed ? 'text' : 'password') : type;
+    const allowOverflowTooltip = !isPassword && TEXT_TOOLTIP_TYPES.has(type);
 
     const inputEl = (
       <input
@@ -25,6 +28,9 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         type={effectiveType}
         disabled={disabled}
         aria-invalid={invalid || undefined}
+        data-tooltip={allowOverflowTooltip ? '' : undefined}
+        data-tooltip-truncate={allowOverflowTooltip ? '1' : undefined}
+        data-tooltip-hover-only={allowOverflowTooltip ? '1' : undefined}
         className={cn(
           'flex h-9 w-full rounded-[var(--radius)] border border-[hsl(var(--border))] bg-transparent px-3 py-1 text-sm transition-colors placeholder:text-[hsl(var(--muted-foreground))] focus-visible:border-[hsl(var(--primary))] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-[hsl(var(--primary))] disabled:cursor-not-allowed disabled:opacity-50',
           isPassword && 'pr-9',

@@ -831,6 +831,12 @@ body {
 .hf-table-shell tbody tr:hover td.hf-sticky-col {
   background-color: color-mix(in srgb, hsl(var(--background)) 45%, hsl(var(--muted)) 55%);
 }
+.hf-table-shell tbody tr[data-selected='1'] td.hf-sticky-col {
+  background-color: color-mix(in srgb, hsl(var(--background)) 94%, hsl(var(--primary)) 6%);
+}
+.hf-table-shell tbody tr[data-selected='1']:hover td.hf-sticky-col {
+  background-color: color-mix(in srgb, hsl(var(--background)) 91%, hsl(var(--primary)) 9%);
+}
 .hf-table-shell .hf-sticky-left-edge::after {
   content: '';
   position: absolute;

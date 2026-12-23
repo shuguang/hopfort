@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 use std::net::SocketAddr;
 
-use axum::extract::{ConnectInfo, Path, State};
+use axum::extract::{ConnectInfo, Path, Query, State};
 use axum::http::HeaderMap;
 use axum::routing::{get, post, put};
 use axum::{Json, Router};
@@ -25,6 +25,7 @@ use crate::auth::{AuthUser, extract_client_ip, require_mfa_stepup};
 use crate::error::{ApiError, ApiResult};
 use crate::scheduler::ScheduledTaskSnapshot;
 use crate::state::{AppState, SshGatewayConfig};
+use crate::version_check::VersionCheckResponse;
 
 const ALLOWED_SETTING_KEYS: &[&str] = &[
     SETTING_SITE_CONFIG,
@@ -339,6 +340,7 @@ pub fn router() -> Router<AppState> {
     Router::new()
         .route("/dashboard/stats", get(dashboard_stats))
         .route("/settings/public", get(get_public_settings))
+        .route("/settings/version-check", get(check_latest_version))
         .route("/settings/tasks", get(list_scheduled_tasks))
         .route("/settings/tasks/{task_id}/trigger", post(trigger_scheduled_task))
         .route("/settings", get(list_settings))
@@ -376,6 +378,30 @@ pub struct PublicSettingsResponse {
     pub native_ssh_disable_password_auth: bool,
     pub client_ip: String,
     pub watermark_config: WatermarkPublicConfig,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct VersionCheckQuery {
+    #[serde(default)]
+    pub force: bool,
+}
+
+/// 查询最新可用版本（默认仅读取后台静默检查缓存、零阻塞；传 `force=true` 时触发一次手动刷新）。
+#[utoipa::path(get, path = "/api/v1/settings/version-check", responses((status = 200, body = VersionCheckResponse)))]
+pub async fn check_latest_version(
+    State(state): State<AppState>,
+    _user: AuthUser,
+    Query(query): Query<VersionCheckQuery>,
+) -> ApiResult<Json<VersionCheckResponse>> {
+    let resp = if query.force {
+        state
+            .version_check_cache
+            .refresh(&state.pool, &state.config.update_check_url, "manual")
+            .await
+    } else {
+        state.version_check_cache.snapshot().await
+    };
+    Ok(Json(resp))
 }
 
 /// 公开只读展示配置白名单（登录页站点名、密码策略提示、当前来源 IP、全局动态明水印开关与字段）。

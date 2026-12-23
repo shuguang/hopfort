@@ -13,6 +13,7 @@ mod scheduler;
 mod ssh_server;
 mod state;
 mod static_assets;
+mod version_check;
 
 use std::net::SocketAddr;
 use std::sync::Arc;
@@ -176,12 +177,16 @@ async fn main() -> anyhow::Result<()> {
         mfa_stepup_tokens: Arc::new(state::MfaStepupStore::default()),
         passkey_challenges: Arc::new(state::PasskeyChallengeStore::default()),
         task_registry: Arc::new(TaskRegistry::default()),
+        version_check_cache: Arc::new(version_check::VersionCheckCache::default()),
         started_at: chrono::Utc::now(),
         cmd_filter_version: Arc::new(std::sync::atomic::AtomicU64::new(1)),
     };
 
     // 启动并注册进程内全部后台定时任务（录像清理 / 审计日志清理 / 凭据自动轮换 / 过期 IP 规则清理）
     scheduler::spawn_all_background_tasks(state.clone());
+
+    // 启动后台无打扰版本检查与匿名心跳循环（不阻塞启动与前端请求）
+    version_check::spawn_background_version_check(state.clone());
 
     // 并发启动原生 SSH / SFTP :2222 代理服务端
     {

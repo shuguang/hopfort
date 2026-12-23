@@ -4,6 +4,7 @@ import * as React from 'react';
 import { useSearchParams } from 'react-router-dom';
 
 import { apiDownloadBlob, apiRequest, buildQueryString, type PageResponse } from '@/api/client';
+import { AppSelect } from '@/shared/components/AppSelect';
 import { Badge } from '@/shared/components/Badge';
 import { Button } from '@/shared/components/Button';
 import { DataPagination, DataTableShell } from '@/shared/components/DataPagination';
@@ -129,6 +130,15 @@ const AUDIT_SECTION_META: Record<AuditTab, { title: string; description: string 
   },
 };
 
+const SESSION_PROTOCOL_OPTIONS = [
+  { value: 'ALL', label: '全部协议' },
+  { value: 'SSH', label: 'SSH' },
+  { value: 'SFTP', label: 'SFTP' },
+  { value: 'RDP', label: 'RDP' },
+  { value: 'VNC', label: 'VNC' },
+  { value: 'TELNET', label: 'Telnet' },
+];
+
 export function AuditPage() {
   const [searchParams] = useSearchParams();
   const urlTab = searchParams.get('tab');
@@ -142,6 +152,7 @@ export function AuditPage() {
       : 'sessions';
   const [searchText, setSearchText] = React.useState('');
   const [submittedSearch, setSubmittedSearch] = React.useState('');
+  const [sessionProtocol, setSessionProtocol] = React.useState<string>('ALL');
   const [cmdRiskFilter, setCmdRiskFilter] = React.useState<'all' | 'risk'>('all');
   const [tableSearch, setTableSearch] = React.useState('');
   const [submittedTableSearch, setSubmittedTableSearch] = React.useState('');
@@ -153,6 +164,7 @@ export function AuditPage() {
   React.useEffect(() => {
     setTableSearch('');
     setSubmittedTableSearch('');
+    setSessionProtocol('ALL');
     setPage(PAGINATION.DEFAULT_PAGE);
   }, [tab]);
 
@@ -167,12 +179,17 @@ export function AuditPage() {
   };
 
   const { data: sessionsRes } = useQuery({
-    queryKey: ['audit', 'sessions', trimmedSearch, page, pageSize],
+    queryKey: ['audit', 'sessions', trimmedSearch, sessionProtocol, page, pageSize],
     enabled: tab === 'sessions',
     placeholderData: keepPreviousData,
     queryFn: () =>
       apiRequest<PageResponse<SessionLogItem>>(
-        `/audit/sessions${buildQueryString({ q: trimmedSearch, page, page_size: pageSize })}`,
+        `/audit/sessions${buildQueryString({
+          q: trimmedSearch,
+          protocol: sessionProtocol === 'ALL' ? undefined : sessionProtocol,
+          page,
+          page_size: pageSize,
+        })}`,
       ),
   });
   const { data: commandsRes } = useQuery({
@@ -256,6 +273,8 @@ export function AuditPage() {
       const blob = await apiDownloadBlob(
         `/audit/export/${kind}${buildQueryString({
           q: trimmedSearch,
+          protocol:
+            kind === 'sessions' && sessionProtocol !== 'ALL' ? sessionProtocol : undefined,
           risk_only: kind === 'commands' && cmdRiskFilter === 'risk' ? 'true' : undefined,
         })}`,
       );
@@ -303,9 +322,26 @@ export function AuditPage() {
             onChange={setTableSearch}
             onSearch={handleSubmitTableSearch}
             placeholder="搜索会话短码、用户、来源 IP、资产或账号..."
+            extra={
+              <AppSelect
+                value={sessionProtocol}
+                onValueChange={(next) => {
+                  setSessionProtocol(next);
+                  setPage(PAGINATION.DEFAULT_PAGE);
+                }}
+                options={SESSION_PROTOCOL_OPTIONS}
+                className="w-[140px]"
+              />
+            }
           />
           {sessions.length === 0 ? (
-            <EmptyState title={trimmedSearch ? '未找到匹配的会话记录' : '暂无历史会话记录'} />
+            <EmptyState
+              title={
+                trimmedSearch || sessionProtocol !== 'ALL'
+                  ? '未找到匹配的会话记录'
+                  : '暂无历史会话记录'
+              }
+            />
           ) : (
             <DataTableShell
             fillHeight

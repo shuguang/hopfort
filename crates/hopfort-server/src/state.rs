@@ -37,6 +37,7 @@ use crate::auth::AuthUser;
 use crate::config::AppConfig;
 use crate::monitor::AssetMonitorHub;
 use crate::scheduler::TaskRegistry;
+use crate::version_check::VersionCheckCache;
 
 const WATCH_CHANNEL_CAPACITY: usize = 256;
 
@@ -661,6 +662,7 @@ pub struct AppState {
     pub mfa_stepup_tokens: Arc<MfaStepupStore>,
     pub passkey_challenges: Arc<PasskeyChallengeStore>,
     pub task_registry: Arc<TaskRegistry>,
+    pub version_check_cache: Arc<VersionCheckCache>,
     pub started_at: DateTime<Utc>,
     /// 高危命令规则与授权策略热更新版本号（写操作原子递增，活跃 SSH 会话按需热刷新）
     pub cmd_filter_version: Arc<AtomicU64>,

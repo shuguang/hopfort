@@ -20,9 +20,11 @@ import {
   Copy,
   Download,
   FolderCog,
+  FolderInput,
   PanelLeftOpen,
   Plus,
   Upload,
+  X,
 } from 'lucide-react';
 import * as React from 'react';
 
@@ -31,6 +33,7 @@ import { AssetAccountsDialog } from '@/features/assets/components/AssetAccountsD
 import { AssetDetailDrawer } from '@/features/assets/components/AssetDetailDrawer';
 import { AssetGroupManagerDialog } from '@/features/assets/components/AssetGroupManagerDialog';
 import { AssetImportCsvDialog } from '@/features/assets/components/AssetImportCsvDialog';
+import { MoveAssetsGroupDialog } from '@/features/assets/components/MoveAssetsGroupDialog';
 import { SortableAssetRow } from '@/features/assets/components/SortableAssetRow';
 import { suggestCloneName, suggestNextIp } from '@/shared/utils/clone';
 import {
@@ -64,6 +67,7 @@ import { DEFAULT_PAGE_SIZE, DEFAULT_PORTS } from '@/shared/constants/defaults';
 import { CRED_TYPE_LABELS } from '@/shared/constants/labels';
 import { PERMISSIONS } from '@/shared/constants/permissions';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
+import { useTableSelection } from '@/shared/hooks/useTableSelection';
 import { useCrudPerms, useHasPerm } from '@/shared/hooks/usePermission';
 import {
   INHERIT_VALUE,
@@ -328,6 +332,92 @@ export function AssetsPage() {
       toast.success('主机排序已保存');
       void queryClient.invalidateQueries({ queryKey: ['assets'] });
       void queryClient.invalidateQueries({ queryKey: ['workbench', 'assets'] });
+    },
+  });
+
+  const [moveDialogOpen, setMoveDialogOpen] = React.useState(false);
+  const lastClickedAssetIdRef = React.useRef<string | null>(null);
+  const pageAssetIds = React.useMemo(() => assets.map((a) => a.id), [assets]);
+  const {
+    selectedIds: selectedAssetIds,
+    setSelectedIds: setSelectedAssetIds,
+    allPageSelected,
+    toggleOne: toggleOneAsset,
+    toggleAllPage: toggleAllPageAssets,
+    clear: clearAssetSelection,
+  } = useTableSelection(pageAssetIds);
+
+  const selectedAssetIdSet = React.useMemo(
+    () => new Set(selectedAssetIds),
+    [selectedAssetIds],
+  );
+  const somePageSelected =
+    selectedAssetIds.length > 0 && !allPageSelected;
+  const selectAllRef = React.useRef<HTMLInputElement | null>(null);
+
+  React.useEffect(() => {
+    if (selectAllRef.current) {
+      selectAllRef.current.indeterminate = somePageSelected;
+    }
+  }, [somePageSelected]);
+
+  // 切换分组、搜索、状态筛选或翻页时自动清空多选，防止跨页误操作
+  React.useEffect(() => {
+    clearAssetSelection();
+    lastClickedAssetIdRef.current = null;
+  }, [selectedGroupId, debouncedSearch, statusFilter, page, pageSize, clearAssetSelection]);
+
+  // 当前页资产列表变化（如行内删除已勾选资产）时自动剔除已不存在的 ID
+  React.useEffect(() => {
+    const idSet = new Set(pageAssetIds);
+    setSelectedAssetIds((prev) => {
+      const next = prev.filter((id) => idSet.has(id));
+      return next.length === prev.length ? prev : next;
+    });
+  }, [pageAssetIds, setSelectedAssetIds]);
+
+  const handleToggleAssetSelect = React.useCallback(
+    (assetId: string, shiftKey: boolean) => {
+      if (shiftKey && lastClickedAssetIdRef.current) {
+        const startIdx = pageAssetIds.indexOf(lastClickedAssetIdRef.current);
+        const endIdx = pageAssetIds.indexOf(assetId);
+        if (startIdx >= 0 && endIdx >= 0) {
+          const [from, to] = startIdx <= endIdx ? [startIdx, endIdx] : [endIdx, startIdx];
+          const rangeIds = pageAssetIds.slice(from, to + 1);
+          setSelectedAssetIds((prev) => Array.from(new Set([...prev, ...rangeIds])));
+          lastClickedAssetIdRef.current = assetId;
+          return;
+        }
+      }
+      toggleOneAsset(assetId);
+      lastClickedAssetIdRef.current = assetId;
+    },
+    [pageAssetIds, setSelectedAssetIds, toggleOneAsset],
+  );
+
+  const batchMoveGroupMut = useMutation({
+    mutationFn: ({ assetIds, groupId }: { assetIds: string[]; groupId: string }) =>
+      apiRequest<{ updated: number; group_name?: string }>('/assets/batch-group', {
+        method: 'PUT',
+        body: JSON.stringify({ asset_ids: assetIds, group_id: groupId }),
+      }),
+    onSuccess: (res, vars) => {
+      const targetName =
+        res.group_name ?? groupNameMap.get(vars.groupId) ?? '目标分组';
+      if (res.updated === 0) {
+        toast.info(`所选资产均已在「${targetName}」中，无需移动`);
+      } else {
+        toast.success(`已将 ${res.updated} 台资产移动至「${targetName}」`);
+      }
+      setMoveDialogOpen(false);
+      clearAssetSelection();
+      void queryClient.invalidateQueries({ queryKey: ['assets-page'] });
+      void queryClient.invalidateQueries({ queryKey: ['assets'] });
+      void queryClient.invalidateQueries({ queryKey: ['asset-groups'] });
+      void queryClient.invalidateQueries({ queryKey: ['workbench', 'assets'] });
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : '批量移动分组失败');
     },
   });
 
@@ -828,7 +918,7 @@ export function AssetsPage() {
           />
         ) : null}
 
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
           <div className="mb-3 flex shrink-0 flex-wrap items-center justify-between gap-2.5">
             <div className="flex flex-1 flex-wrap items-center gap-2.5">
               {!groupSidebarOpen ? (
@@ -914,11 +1004,31 @@ export function AssetsPage() {
                 <table className="w-full min-w-[820px] table-fixed text-left text-sm">
                   <thead>
                     <tr className="border-b border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.45)] text-xs text-[hsl(var(--muted-foreground))]">
+                      {canUpdateAsset ? (
+                        <th className="hf-sticky-col left-0 w-9 py-2.5 pl-3 pr-1 font-medium">
+                          <input
+                            ref={selectAllRef}
+                            type="checkbox"
+                            checked={allPageSelected}
+                            onChange={toggleAllPageAssets}
+                            aria-label="全选当前页资产"
+                            className="h-3.5 w-3.5 cursor-pointer rounded border-[hsl(var(--border))] accent-[hsl(var(--primary))]"
+                          />
+                        </th>
+                      ) : null}
                       <th
-                        className="hf-sticky-col left-0 w-9 py-2.5 pl-2.5 pr-1 font-medium"
+                        className={cn(
+                          'hf-sticky-col w-9 py-2.5 pr-1 font-medium',
+                          canUpdateAsset ? 'left-9 pl-1' : 'left-0 pl-2.5',
+                        )}
                         aria-label="排序"
                       />
-                      <th className="hf-sticky-col hf-sticky-left-edge left-9 px-3 py-2.5 font-medium">
+                      <th
+                        className={cn(
+                          'hf-sticky-col hf-sticky-left-edge px-3 py-2.5 font-medium',
+                          canUpdateAsset ? 'left-[72px]' : 'left-9',
+                        )}
+                      >
                         资产名称 / 所属分组
                       </th>
                       <th className="w-[28%] px-2.5 py-2.5 font-medium">地址 / 端口</th>
@@ -939,6 +1049,9 @@ export function AssetsPage() {
                           key={a.id}
                           asset={a}
                           groupPathLabel={groupPathLabelMap.get(a.group_id) ?? '默认分组'}
+                          selectable={canUpdateAsset}
+                          selected={selectedAssetIdSet.has(a.id)}
+                          onToggleSelect={handleToggleAssetSelect}
                           canDrag={canDragSort}
                           dragDisabledHint={dragDisabledHint}
                           canCreate={canCreateAsset}
@@ -963,6 +1076,37 @@ export function AssetsPage() {
               </DndContext>
             </DataTableShell>
           )}
+
+          {/* 底部悬浮批量操作胶囊（仅勾选资产时浮现，不挤动页面布局） */}
+          {canUpdateAsset && selectedAssetIds.length > 0 ? (
+            <div className="pointer-events-none absolute inset-x-0 bottom-14 z-30 flex justify-center px-4">
+              <div className="pointer-events-auto flex items-center gap-3 rounded-full border border-[hsl(var(--border))] bg-[hsl(var(--background)/0.96)] px-4 py-2 text-xs shadow-lg backdrop-blur-md">
+                <span className="font-medium text-[hsl(var(--foreground))]">
+                  已选 <span className="font-mono text-[hsl(var(--primary))]">{selectedAssetIds.length}</span> 台资产
+                </span>
+                <span className="h-3.5 w-px bg-[hsl(var(--border))]" />
+                <Button
+                  type="button"
+                  size="sm"
+                  className="h-7 rounded-full px-3 text-xs"
+                  onClick={() => setMoveDialogOpen(true)}
+                >
+                  <FolderInput className="h-3.5 w-3.5" />
+                  移动到分组
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="h-7 rounded-full px-2.5 text-xs text-[hsl(var(--muted-foreground))]"
+                  onClick={clearAssetSelection}
+                >
+                  <X className="h-3.5 w-3.5" />
+                  取消选择
+                </Button>
+              </div>
+            </div>
+          ) : null}
         </div>
       </div>
 
@@ -1718,6 +1862,19 @@ export function AssetsPage() {
         open={Boolean(quickPolicyPreset)}
         onOpenChange={(open) => !open && setQuickPolicyPreset(null)}
         preset={quickPolicyPreset ?? undefined}
+      />
+
+      <MoveAssetsGroupDialog
+        open={moveDialogOpen}
+        onOpenChange={setMoveDialogOpen}
+        selectedCount={selectedAssetIds.length}
+        groups={groups}
+        groupPathLabelMap={groupPathLabelMap}
+        initialGroupId={selectedGroupId}
+        submitting={batchMoveGroupMut.isPending}
+        onConfirm={(groupId) =>
+          batchMoveGroupMut.mutate({ assetIds: selectedAssetIds, groupId })
+        }
       />
     </div>
   );

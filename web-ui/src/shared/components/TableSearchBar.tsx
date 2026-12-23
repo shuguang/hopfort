@@ -63,6 +63,9 @@ export function TableSearchBar({
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
+          data-tooltip={value || placeholder || undefined}
+          data-tooltip-truncate="1"
+          data-tooltip-hover-only="1"
           className="h-full min-w-0 flex-1 bg-transparent px-2.5 text-sm outline-none placeholder:text-[hsl(var(--muted-foreground))]"
         />
         {value ? (

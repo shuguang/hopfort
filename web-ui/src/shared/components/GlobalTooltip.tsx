@@ -13,14 +13,50 @@ interface ActiveTooltip {
   placement: Placement;
 }
 
+let measureCanvas: HTMLCanvasElement | null = null;
+
+function getTooltipText(host: HTMLElement): string {
+  if (
+    host instanceof HTMLInputElement &&
+    host.getAttribute('data-tooltip-truncate') === '1' &&
+    host.type !== 'password'
+  ) {
+    return (host.value || host.placeholder || host.getAttribute('data-tooltip') || '').trim();
+  }
+  return host.getAttribute('data-tooltip')?.trim() ?? '';
+}
+
+function isElementTextTruncated(el: HTMLElement): boolean {
+  if (el instanceof HTMLInputElement) {
+    if (el.type === 'password') return false;
+    const displayText = el.value || el.placeholder;
+    if (!displayText) return false;
+    if (el.value && el.scrollWidth > el.clientWidth + 1) return true;
+    if (typeof document === 'undefined') return false;
+    const style = window.getComputedStyle(el);
+    const padLeft = parseFloat(style.paddingLeft) || 0;
+    const padRight = parseFloat(style.paddingRight) || 0;
+    const available = el.clientWidth - padLeft - padRight;
+    if (available <= 0) return false;
+    if (!measureCanvas) {
+      measureCanvas = document.createElement('canvas');
+    }
+    const ctx = measureCanvas.getContext('2d');
+    if (!ctx) return false;
+    ctx.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    return ctx.measureText(displayText).width > available - 2;
+  }
+  return el.scrollWidth > el.clientWidth + 1;
+}
+
 function findTooltipHost(node: EventTarget | null): HTMLElement | null {
   if (!(node instanceof Element)) return null;
   const host = node.closest<HTMLElement>('[data-tooltip]');
   if (!host) return null;
-  const text = host.getAttribute('data-tooltip')?.trim();
+  const text = getTooltipText(host);
   if (!text) return null;
   if (host.getAttribute('data-tooltip-truncate') === '1') {
-    if (host.scrollWidth <= host.clientWidth + 1) return null;
+    if (!isElementTextTruncated(host)) return null;
   }
   return host;
 }
@@ -72,7 +108,7 @@ export function GlobalTooltip() {
 
   const scheduleShow = React.useCallback(
     (host: HTMLElement, immediate = false) => {
-      const text = host.getAttribute('data-tooltip')?.trim();
+      const text = getTooltipText(host);
       if (!text) return;
       if (activeRef.current?.target === host && activeRef.current.text === text) return;
 
@@ -130,7 +166,9 @@ export function GlobalTooltip() {
 
     const onFocusIn = (e: FocusEvent) => {
       const host = findTooltipHost(e.target);
-      if (host) scheduleShow(host, true);
+      if (host && host.getAttribute('data-tooltip-hover-only') !== '1') {
+        scheduleShow(host, true);
+      }
     };
 
     const onFocusOut = () => {
@@ -144,7 +182,15 @@ export function GlobalTooltip() {
     };
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onDismiss();
+      if (e.key === 'Escape') {
+        onDismiss();
+      }
+    };
+
+    const onInput = (e: Event) => {
+      if (activeRef.current?.target === e.target) {
+        onDismiss();
+      }
     };
 
     document.addEventListener('pointerover', onPointerOver, true);
@@ -153,6 +199,7 @@ export function GlobalTooltip() {
     document.addEventListener('focusin', onFocusIn, true);
     document.addEventListener('focusout', onFocusOut, true);
     document.addEventListener('keydown', onKeyDown, true);
+    document.addEventListener('input', onInput, true);
     window.addEventListener('scroll', onDismiss, true);
     window.addEventListener('resize', onDismiss);
 
@@ -164,6 +211,7 @@ export function GlobalTooltip() {
       document.removeEventListener('focusin', onFocusIn, true);
       document.removeEventListener('focusout', onFocusOut, true);
       document.removeEventListener('keydown', onKeyDown, true);
+      document.removeEventListener('input', onInput, true);
       window.removeEventListener('scroll', onDismiss, true);
       window.removeEventListener('resize', onDismiss);
     };
@@ -203,7 +251,7 @@ export function GlobalTooltip() {
         top: coords ? `${coords.y}px` : '-9999px',
         opacity: coords ? 1 : 0,
       }}
-      className="pointer-events-none z-[120] max-w-[320px] break-words rounded-md bg-[hsl(var(--foreground))] px-2.5 py-1.5 text-[11.5px] font-medium leading-snug text-[hsl(var(--background))] shadow-lg transition-opacity duration-100"
+      className="pointer-events-none z-[120] max-w-[360px] break-words rounded-md bg-[hsl(var(--foreground))] px-2.5 py-1.5 text-[11.5px] font-medium leading-snug text-[hsl(var(--background))] shadow-lg transition-opacity duration-100"
     >
       {active.text}
     </div>,

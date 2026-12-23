@@ -5,6 +5,7 @@ use std::net::SocketAddr;
 use anyhow::{Context, bail};
 use hopfort_types::{
     DEFAULT_GUACD_SOCK, DEFAULT_HTTP_ADDR, DEFAULT_RECORDING_DIR, DEFAULT_SSH_ADDR,
+    DEFAULT_UPDATE_CHECK_URL,
 };
 use secrecy::SecretString;
 
@@ -29,6 +30,8 @@ pub struct AppConfig {
     pub trusted_proxies: Vec<String>,
     /// 允许跨域访问的 Origin 白名单（逗号分隔）。为空时默认仅同源访问，禁止通配 CORS。
     pub cors_origins: Vec<String>,
+    /// 版本检查服务地址（默认 https://upgrade.busoft.cn/api/v1/hopfort/check）。
+    pub update_check_url: String,
 }
 
 impl AppConfig {
@@ -113,6 +116,11 @@ impl AppConfig {
             })
             .unwrap_or_default();
 
+        let update_check_url = std::env::var("HOPFORT_UPDATE_CHECK_URL")
+            .ok()
+            .filter(|v| !v.trim().is_empty())
+            .unwrap_or_else(|| DEFAULT_UPDATE_CHECK_URL.to_owned());
+
         Ok(Self {
             http_addr,
             ssh_addr,
@@ -127,6 +135,7 @@ impl AppConfig {
             init_admin_password,
             trusted_proxies,
             cors_origins,
+            update_check_url,
         })
     }
 }

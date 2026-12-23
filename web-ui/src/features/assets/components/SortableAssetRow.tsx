@@ -27,6 +27,9 @@ import { cn } from '@/shared/utils/cn';
 export interface SortableAssetRowProps {
   asset: AssetItem;
   groupPathLabel: string;
+  selectable: boolean;
+  selected: boolean;
+  onToggleSelect: (assetId: string, shiftKey: boolean) => void;
   canDrag: boolean;
   dragDisabledHint?: string;
   canCreate: boolean;
@@ -49,6 +52,9 @@ export interface SortableAssetRowProps {
 export function SortableAssetRow({
   asset,
   groupPathLabel,
+  selectable,
+  selected,
+  onToggleSelect,
   canDrag,
   dragDisabledHint,
   canCreate,
@@ -90,13 +96,36 @@ export function SortableAssetRow({
     <tr
       ref={setNodeRef}
       style={style}
+      data-selected={selected ? '1' : undefined}
       className={cn(
         'transition-colors hover:bg-[hsl(var(--muted)/0.35)]',
+        selected && 'bg-[hsl(var(--primary)/0.06)] hover:bg-[hsl(var(--primary)/0.09)]',
         !asset.is_enabled && 'opacity-65',
         isDragging && 'relative z-20 bg-[hsl(var(--background))] shadow-md ring-1 ring-[hsl(var(--primary)/0.35)]',
       )}
     >
-      <td className="hf-sticky-col left-0 w-9 py-3 pl-2.5 pr-1">
+      {selectable ? (
+        <td className="hf-sticky-col left-0 w-9 py-3 pl-3 pr-1">
+          <input
+            type="checkbox"
+            checked={selected}
+            aria-label={`选择资产 ${asset.asset_name}`}
+            onChange={() => undefined}
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleSelect(asset.id, e.shiftKey);
+            }}
+            className="h-3.5 w-3.5 cursor-pointer rounded border-[hsl(var(--border))] accent-[hsl(var(--primary))]"
+          />
+        </td>
+      ) : null}
+
+      <td
+        className={cn(
+          'hf-sticky-col w-9 py-3 pr-1',
+          selectable ? 'left-9 pl-1' : 'left-0 pl-2.5',
+        )}
+      >
         <button
           type="button"
           {...(canDrag ? attributes : {})}
@@ -115,7 +144,12 @@ export function SortableAssetRow({
         </button>
       </td>
 
-      <td className="hf-sticky-col hf-sticky-left-edge left-9 px-3 py-3 font-medium">
+      <td
+        className={cn(
+          'hf-sticky-col hf-sticky-left-edge px-3 py-3 font-medium',
+          selectable ? 'left-[72px]' : 'left-9',
+        )}
+      >
         <div className="flex w-full min-w-0 items-start gap-2.5">
           <AssetIcon
             icon={asset.tags?.icon}

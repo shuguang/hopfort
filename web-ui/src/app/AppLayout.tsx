@@ -33,6 +33,7 @@ import {
   formatOfficialCopyrightText,
   usePublicSettings,
 } from '@/shared/hooks/usePublicSettings';
+import { useVersionCheck } from '@/shared/hooks/useVersionCheck';
 import { cn } from '@/shared/utils/cn';
 import { buildAccessConsoleUrl, openSessionWindow } from '@/shared/utils/sessionWindow';
 
@@ -44,6 +45,8 @@ export function AppLayout() {
   const mode = useThemeStore((s) => s.mode);
   const setMode = useThemeStore((s) => s.setMode);
   const { data: publicSettings = DEFAULT_PUBLIC_SETTINGS } = usePublicSettings();
+  const { data: versionInfo } = useVersionCheck(Boolean(user));
+  const hasNewVersion = Boolean(versionInfo?.has_update && versionInfo.latest_version);
   const [aboutOpen, setAboutOpen] = React.useState(false);
   const canOpenSettingsAbout = hasAnyPermission(user?.role_code, user?.permissions, [
     PERMISSIONS.SETTING_SYSTEM_READ,
@@ -414,23 +417,40 @@ export function AppLayout() {
           ))}
         </nav>
 
-        {/* 侧边栏底部极简版权与版本入口（点击打开关于页） */}
+        {/* 侧边栏底部极简版权与版本入口（点击打开关于页，发现新版本时显示轻提醒） */}
         <div className="shrink-0 border-t border-[var(--rail-border)] px-3 py-2.5">
           <button
             type="button"
             onClick={handleOpenAbout}
-            data-tooltip={`${officialCopyright} · v${publicSettings.app_version}（点击查看关于）`}
+            data-tooltip={
+              hasNewVersion && versionInfo?.latest_version
+                ? `发现新版本 v${versionInfo.latest_version}（当前 v${publicSettings.app_version}，点击查看更新）`
+                : `${officialCopyright} · v${publicSettings.app_version}（点击查看关于）`
+            }
             className={cn(
               'flex w-full items-center rounded-[var(--radius)] text-[11px] text-[var(--rail-dim)] transition-colors hover:bg-[var(--rail-hover)] hover:text-[var(--rail-fg)]',
               collapsed ? 'justify-center px-1 py-1.5 font-mono' : 'justify-between gap-2 px-2 py-1.5',
             )}
           >
             {collapsed ? (
-              <span>v{publicSettings.app_version}</span>
+              <span className="relative inline-flex items-center">
+                <span>v{publicSettings.app_version}</span>
+                {hasNewVersion ? (
+                  <span className="ml-1 inline-block h-1.5 w-1.5 rounded-full bg-[hsl(var(--primary))]" />
+                ) : null}
+              </span>
             ) : (
               <>
                 <span className="truncate">{officialCopyright}</span>
-                <span className="shrink-0 font-mono opacity-80">v{publicSettings.app_version}</span>
+                <span className="inline-flex shrink-0 items-center gap-1.5 font-mono opacity-90">
+                  <span>v{publicSettings.app_version}</span>
+                  {hasNewVersion ? (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[hsl(var(--primary)/0.16)] px-1.5 py-0.5 font-sans text-[10px] font-medium text-[hsl(var(--primary))]">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[hsl(var(--primary))]" />
+                      新版本
+                    </span>
+                  ) : null}
+                </span>
               </>
             )}
           </button>

@@ -52,6 +52,14 @@ const CRED_TYPE_OPTIONS = [
   { value: 'SSH_KEY', label: 'SSH 私钥' },
 ];
 
+type CredTypeFilter = 'ALL' | 'PASSWORD' | 'SSH_KEY';
+
+const CRED_TYPE_FILTER_TABS: ReadonlyArray<{ value: CredTypeFilter; label: string }> = [
+  { value: 'ALL', label: '全部类型' },
+  { value: 'PASSWORD', label: CRED_TYPE_LABELS.PASSWORD ?? '静态密码' },
+  { value: 'SSH_KEY', label: CRED_TYPE_LABELS.SSH_KEY ?? 'SSH 私钥' },
+];
+
 /** 导入本地私钥文件的最大允许体积（256 KiB） */
 const MAX_KEY_FILE_BYTES = 256 * 1024;
 
@@ -78,6 +86,7 @@ export function VaultPage() {
   const [refsTarget, setRefsTarget] = React.useState<CredentialItem | null>(null);
   const [searchKeyword, setSearchKeyword] = React.useState('');
   const debouncedSearch = useDebouncedValue(searchKeyword, 250);
+  const [credTypeFilter, setCredTypeFilter] = React.useState<CredTypeFilter>('ALL');
   const [page, setPage] = React.useState(1);
   const [pageSize, setPageSize] = React.useState<number>(DEFAULT_PAGE_SIZE);
   const [credErrors, setCredErrors] = React.useState<{
@@ -86,7 +95,12 @@ export function VaultPage() {
   }>({});
 
   const { data: credsPageData, isLoading } = useQuery({
-    queryKey: ['vault', 'credentials', 'page', { page, pageSize, q: debouncedSearch.trim() }],
+    queryKey: [
+      'vault',
+      'credentials',
+      'page',
+      { page, pageSize, q: debouncedSearch.trim(), credType: credTypeFilter },
+    ],
     placeholderData: keepPreviousData,
     queryFn: () => {
       const qs = new URLSearchParams({
@@ -94,6 +108,7 @@ export function VaultPage() {
         page_size: String(pageSize),
       });
       if (debouncedSearch.trim()) qs.set('q', debouncedSearch.trim());
+      if (credTypeFilter !== 'ALL') qs.set('cred_type', credTypeFilter);
       return apiRequest<{
         items: CredentialItem[];
         total: number;
@@ -313,16 +328,51 @@ export function VaultPage() {
           setPage(1);
         }}
         placeholder="搜索凭据名称、默认登录用户名、备注或类型..."
+        extra={
+          <div
+            role="tablist"
+            aria-label="凭据类型筛选"
+            className="inline-flex w-fit shrink-0 rounded-[var(--radius)] border border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.4)] p-0.5 text-xs"
+          >
+            {CRED_TYPE_FILTER_TABS.map((tab) => {
+              const active = credTypeFilter === tab.value;
+              return (
+                <button
+                  key={tab.value}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => {
+                    setCredTypeFilter(tab.value);
+                    setPage(1);
+                  }}
+                  className={cn(
+                    'rounded-[calc(var(--radius)-2px)] px-2.5 py-1 font-medium transition-colors',
+                    active
+                      ? 'bg-[hsl(var(--background))] text-[hsl(var(--foreground))] shadow-xs'
+                      : 'text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]',
+                  )}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+        }
       />
 
       {isLoading ? (
         <p className="py-8 text-xs text-[hsl(var(--muted-foreground))]">加载中...</p>
       ) : credentials.length === 0 ? (
         <EmptyState
-          title={searchKeyword.trim() ? '未找到匹配的托管凭据' : '暂无托管凭据'}
+          title={
+            searchKeyword.trim() || credTypeFilter !== 'ALL'
+              ? '未找到匹配的托管凭据'
+              : '暂无托管凭据'
+          }
           description={
-            searchKeyword.trim()
-              ? '请尝试更换关键词或清空搜索条件'
+            searchKeyword.trim() || credTypeFilter !== 'ALL'
+              ? '请尝试更换关键词或切换类型筛选条件'
               : '点击右上角「新建凭据」录入密码或 SSH 私钥'
           }
         />
