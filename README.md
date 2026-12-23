@@ -296,3 +296,7 @@ flowchart LR
 ## 许可证
 
 HopFort 基于 [Apache License 2.0](LICENSE) 开源。
+
+---
+
+社区交流：[LINUX DO](https://linux.do/)
