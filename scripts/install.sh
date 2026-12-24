@@ -313,10 +313,10 @@ prompt_value() {
   local default_val="$2"
   local input=""
   if [[ -n "${default_val}" ]]; then
-    read -r -p "${prompt_text} [默认: ${default_val}]: " input </dev/tty || return 1
+    read -re -p "${prompt_text} [默认: ${default_val}]: " input </dev/tty || return 1
     printf "%s" "${input:-${default_val}}"
   else
-    read -r -p "${prompt_text}: " input </dev/tty || return 1
+    read -re -p "${prompt_text}: " input </dev/tty || return 1
     printf "%s" "${input}"
   fi
 }
@@ -394,6 +394,44 @@ prompt_admin_user() {
   done
 }
 
+# 逐字符安全读取密码：同时兼容 ^H (\b) 与 DEL (\x7f) 退格键、Ctrl+U 清空、忽略方向键转义序列及控制字符
+read_secret_tty() {
+  local prompt_text="$1"
+  local pass=""
+  local ch=""
+  local seq=""
+  printf "%s" "${prompt_text}" >&2
+  while IFS= read -rsn1 ch </dev/tty; do
+    if [[ -z "${ch}" || "${ch}" == $'\r' || "${ch}" == $'\n' ]]; then
+      break
+    elif [[ "${ch}" == $'\x7f' || "${ch}" == $'\x08' ]]; then
+      if (( ${#pass} > 0 )); then
+        pass="${pass%?}"
+        printf '\b \b' >&2
+      fi
+    elif [[ "${ch}" == $'\x15' ]]; then
+      while (( ${#pass} > 0 )); do
+        pass="${pass%?}"
+        printf '\b \b' >&2
+      done
+    elif [[ "${ch}" == $'\x1b' ]]; then
+      # 吞掉方向键等 ANSI 转义序列，避免把 [A/[D 写入密码
+      if (( BASH_VERSINFO[0] >= 4 )); then
+        IFS= read -rsn2 -t 0.05 seq </dev/tty || true
+      else
+        IFS= read -rsn2 -t 1 seq </dev/tty || true
+      fi
+    elif [[ "${ch}" == [[:cntrl:]] ]]; then
+      continue
+    else
+      pass+="${ch}"
+      printf '*' >&2
+    fi
+  done
+  printf '\n' >&2
+  printf "%s" "${pass}"
+}
+
 prompt_admin_password() {
   printf "\n初始管理员密码设置：\n" >&2
   printf "  1) 自动生成 16 位强随机密码（推荐）\n" >&2
@@ -403,8 +441,11 @@ prompt_admin_password() {
   if [[ "${choice}" == "2" ]]; then
     local custom_pass=""
     while true; do
-      IFS= read -rs -p "请输入管理员密码（至少 8 位）: " custom_pass </dev/tty || return 1
-      printf '\n' >&2
+      custom_pass="$(read_secret_tty "请输入管理员密码（至少 8 位）: ")" || return 1
+      if [[ "${custom_pass}" =~ [[:cntrl:]] ]]; then
+        warn "密码包含不可见控制字符，请重新输入。"
+        continue
+      fi
       if (( ${#custom_pass} >= 8 )) && [[ "${custom_pass}" =~ [^[:space:]] ]]; then
         printf "%s" "${custom_pass}"
         return 0
