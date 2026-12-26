@@ -14,7 +14,7 @@
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16%2B-336791.svg)](docker-compose.yml)
 [![React](https://img.shields.io/badge/React-TypeScript-087ea4.svg)](web-ui/package.json)
 
-**[一键安装](#一键安装)**　·　**[界面预览](#界面预览)**　·　[技术架构](#技术架构)　·　[使用手册](https://hopfort.busoft.cn/docs/)　·　[官网](https://hopfort.busoft.cn/)　·　[反馈问题](https://github.com/shuguang/hopfort/issues)
+**[在线演示](#在线演示)**　·　**[一键安装](#一键安装)**　·　**[界面预览](#界面预览)**　·　[技术架构](#技术架构)　·　[使用手册](https://hopfort.busoft.cn/docs/)　·　[官网](https://hopfort.busoft.cn/)　·　[反馈问题](https://github.com/shuguang/hopfort/issues)
 
 如果 HopFort 让你的运维工作轻松了一点，欢迎在 [GitHub](https://github.com/shuguang/hopfort) 点个 Star ⭐
 
@@ -33,6 +33,47 @@
 - **权限细化到操作**　RBAC 控制管理权限，访问策略限定主机、账号与有效期。文件上传、下载、剪贴板和端口转发可分别授权。
 - **高危命令分级处置**　还原终端编辑后的命令，检查管道、复合命令与命令替换。按规则放行、告警、二次确认、拒绝执行或断开会话。
 - **从报错直达录像**　搜索 SSH 终端输出中的 `Permission denied`，跳转到命中时间点查看操作上下文。SSH 与 RDP 均支持实时只读监看和强制断开。
+
+## 在线演示
+
+- **演示地址**：https://demo.hopfort.busoft.cn
+- **演示账号**：`demo`
+- **演示密码**：`Demo@2026`
+
+> 演示账号为只读体验权限，可在运维工作台直接体验 SSH、SFTP、RDP、VNC 与 Telnet 全协议接入、多窗口分屏及高危命令拦截；不包含后台增删改权限，请勿在演示环境中存放任何敏感信息。
+
+## 更多作品
+
+<table>
+
+  <tr>
+    <td align="center" width="76">
+      <a href="https://app.busoft.cn"><img src=".github/assets/wirecho.png" width="44" height="44" alt="Wirecho" /></a>
+    </td>
+    <td>
+      <a href="https://app.busoft.cn"><strong>Wirecho</strong></a><br />
+      面向开发者与物联网工程师的全协议网络与串口调试工具，支持 TCP / UDP / WebSocket / Modbus / DL645 / DL698 等多协议解析与自动化收发测试。
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="76">
+      <a href="https://app.busoft.cn"><img src=".github/assets/wiremq.png" width="44" height="44" alt="WireMQ" /></a>
+    </td>
+    <td>
+      <a href="https://app.busoft.cn"><strong>WireMQ</strong></a><br />
+      现代跨平台消息队列桌面客户端，支持主流消息中间件的可视化连接管理、主题订阅监控、实时消息收发与格式高亮调试。
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="76">
+      <a href="https://app.busoft.cn"><img src=".github/assets/wiretty.svg" width="44" height="44" alt="WireTTY" /></a>
+    </td>
+    <td>
+      <a href="https://app.busoft.cn"><strong>WireTTY</strong></a><br />
+      轻量原生跨平台运维终端，支持多主机分组管理、自适应多屏协同、SFTP 可视化文件传输与快捷命令片段。
+    </td>
+  </tr>
+</table>
 
 ## 一键安装
 
